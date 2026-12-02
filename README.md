@@ -52,10 +52,16 @@ The latest generated report covers 550,759 rows across eight tables and contains
 
 | Severity | Table | Finding | Affected rows | Description |
 | --- | --- | --- | ---: | --- |
-| Error | `reviews` | Duplicate primary key (`review_id`) | 1,603 | Review IDs expected to identify one row appear in multiple rows. |
+| Error | `reviews` | Duplicate primary key (`review_id`) | 1,603 | A `review_id` expected to identify one row appears in multiple review records. |
 | Warning | `products` | Unmatched foreign key (`product_category_name`) | 13 | Product category values have no match in the category translation table. |
 | Warning | `orders` | Timestamp order violation | 1,359 | `order_approved_at` is later than `order_delivered_carrier_date`. |
 | Warning | `orders` | Timestamp order violation | 23 | `order_delivered_carrier_date` is later than `order_delivered_customer_date`. |
+
+### Interpreting the duplicate review ID finding
+
+The 1,603 affected review rows contain 789 repeated `review_id` values. In the loaded dataset, every repeated ID belongs to different orders and customers. There are no exact duplicate review rows, and no repeated `(review_id, order_id)` pairs. This is therefore an identifier collision in the source data, not evidence that the affected review records are redundant. Do not remove these rows solely because `review_id` repeats.
+
+For processing, `(review_id, order_id)` is unique in this dataset and can be used as a working row identifier, while retaining the original `review_id` and its quality finding. Join reviews to orders using `order_id`, then join order items using `order_id` and products using `product_id`. A review belongs to an order, which can contain multiple `order_item_id` rows; therefore, joining a review to items can repeat the review fields once per item. That expected join multiplication is separate from the repeated IDs already present in the reviews table.
 
 The findings are diagnostic: the pipeline reports and exports affected rows but does not remove them. Review the records and choose documented cleaning rules before creating a cleaned dataset.
 

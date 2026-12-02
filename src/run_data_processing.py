@@ -79,29 +79,6 @@ logging.info(
     f"and {report['summary']['issues_by_severity']['warning']} warnings."
 )
 
-# Convert configured timestamp columns after profiling the original source values.
-date_columns = {
-    "orders": ["order_purchase_timestamp", "order_approved_at", "order_delivered_carrier_date", "order_delivered_customer_date", "order_estimated_delivery_date"],
-    "items": [],
-    "payments": [],
-    "reviews": ["review_creation_date", "review_answer_timestamp"],
-    "customers": [],
-    "products": [],
-    "sellers": [],
-    "category_translation": [],
-}
-
-for df_name, date_cols in date_columns.items():
-    df = all_datasets[df_name]
-    for col in date_cols:
-        if col in df.columns:
-            df[col] = pd.to_datetime(df[col], errors='coerce')
-            if col == 'order_purchase_timestamp':
-                min_date = df[col].min()
-                logging.info(f"Minimum date in {df_name} for column {col}: {min_date}")
-                max_date = df[col].max()
-                logging.info(f"Maximum date in {df_name} for column {col}: {max_date}")
-
 # Register the processed DataFrames with DuckDB, then always close the connection.
 conn = None
 try:
