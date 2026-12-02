@@ -1,0 +1,429 @@
+2026-12-02 10:16:11,046 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 10:16:12,034 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 10:23:32,706 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 10:23:34,034 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 10:23:34,035 - INFO - File in dataset directory: olist_customers_dataset.csv
+2026-12-02 10:23:34,199 - INFO - DataFrame for olist_customers_dataset.csv:
+                        customer_id  ... customer_state
+0  06b8999e2fba1a1fbc88172c00ba8bc7  ...             SP
+1  18955e83d337fd6b2def6b18a428ac77  ...             SP
+2  4e7b3e00288586ebd08712fdd0374a03  ...             SP
+3  b2b6027bc5c5109e529d4dc6358b12c3  ...             SP
+4  4f2d8ab171c80ec8364f7c12e35b23ad  ...             SP
+
+[5 rows x 5 columns]
+2026-12-02 10:25:54,760 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 10:25:55,624 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 10:25:55,773 - INFO - DataFrame loaded for olist_customers_dataset.csv
+2026-12-02 10:26:31,798 - INFO - DataFrame loaded for olist_geolocation_dataset.csv
+2026-12-02 10:26:33,133 - INFO - DataFrame loaded for olist_orders_dataset.csv
+2026-12-02 10:26:34,025 - INFO - DataFrame loaded for olist_order_items_dataset.csv
+2026-12-02 10:26:35,157 - INFO - DataFrame loaded for olist_order_payments_dataset.csv
+2026-12-02 10:26:36,336 - INFO - DataFrame loaded for olist_order_reviews_dataset.csv
+2026-12-02 10:26:37,114 - INFO - DataFrame loaded for olist_products_dataset.csv
+2026-12-02 10:27:10,560 - INFO - DataFrame loaded for olist_sellers_dataset.csv
+2026-12-02 10:27:11,698 - INFO - DataFrame loaded for product_category_name_translation.csv
+2026-12-02 10:27:58,967 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 10:27:59,777 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 10:27:59,900 - INFO - DataFrame loaded for olist_customers_dataset.csv
+2026-12-02 10:28:00,204 - INFO - DataFrame loaded for olist_geolocation_dataset.csv
+2026-12-02 10:28:00,424 - INFO - DataFrame loaded for olist_orders_dataset.csv
+2026-12-02 10:28:00,608 - INFO - DataFrame loaded for olist_order_items_dataset.csv
+2026-12-02 10:28:00,672 - INFO - DataFrame loaded for olist_order_payments_dataset.csv
+2026-12-02 10:28:00,844 - INFO - DataFrame loaded for olist_order_reviews_dataset.csv
+2026-12-02 10:28:00,879 - INFO - DataFrame loaded for olist_products_dataset.csv
+2026-12-02 10:28:00,884 - INFO - DataFrame loaded for olist_sellers_dataset.csv
+2026-12-02 10:28:00,887 - INFO - DataFrame loaded for product_category_name_translation.csv
+2026-12-02 10:30:33,073 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 10:30:33,901 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 10:30:34,047 - INFO - DataFrame loaded for olist_customers_dataset.csv: 99441 shapes
+2026-12-02 10:30:34,294 - INFO - DataFrame loaded for olist_geolocation_dataset.csv: 1000163 shapes
+2026-12-02 10:30:34,498 - INFO - DataFrame loaded for olist_orders_dataset.csv: 99441 shapes
+2026-12-02 10:30:34,636 - INFO - DataFrame loaded for olist_order_items_dataset.csv: 112650 shapes
+2026-12-02 10:30:34,706 - INFO - DataFrame loaded for olist_order_payments_dataset.csv: 103886 shapes
+2026-12-02 10:30:34,887 - INFO - DataFrame loaded for olist_order_reviews_dataset.csv: 99224 shapes
+2026-12-02 10:30:34,923 - INFO - DataFrame loaded for olist_products_dataset.csv: 32951 shapes
+2026-12-02 10:30:34,927 - INFO - DataFrame loaded for olist_sellers_dataset.csv: 3095 shapes
+2026-12-02 10:30:34,929 - INFO - DataFrame loaded for product_category_name_translation.csv: 71 shapes
+2026-12-02 10:33:43,538 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 10:33:44,572 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 10:33:44,734 - INFO - DataFrame loaded for olist_customers_dataset.csv: 99441 rows and 5 columns
+2026-12-02 10:33:44,747 - INFO - First 5 rows:                         customer_id  ... customer_state
+0  06b8999e2fba1a1fbc88172c00ba8bc7  ...             SP
+1  18955e83d337fd6b2def6b18a428ac77  ...             SP
+2  4e7b3e00288586ebd08712fdd0374a03  ...             SP
+3  b2b6027bc5c5109e529d4dc6358b12c3  ...             SP
+4  4f2d8ab171c80ec8364f7c12e35b23ad  ...             SP
+
+[5 rows x 5 columns]
+2026-12-02 10:33:44,996 - INFO - DataFrame loaded for olist_geolocation_dataset.csv: 1000163 rows and 5 columns
+2026-12-02 10:33:45,001 - INFO - First 5 rows:    geolocation_zip_code_prefix  geolocation_lat  ... geolocation_city geolocation_state
+0                         1037       -23.545621  ...        sao paulo                SP
+1                         1046       -23.546081  ...        sao paulo                SP
+2                         1046       -23.546129  ...        sao paulo                SP
+3                         1041       -23.544392  ...        sao paulo                SP
+4                         1035       -23.541578  ...        sao paulo                SP
+
+[5 rows x 5 columns]
+2026-12-02 10:33:45,206 - INFO - DataFrame loaded for olist_orders_dataset.csv: 99441 rows and 8 columns
+2026-12-02 10:33:45,212 - INFO - First 5 rows:                            order_id  ... order_estimated_delivery_date
+0  e481f51cbdc54678b7cc49136f2d6af7  ...           2017-10-18 00:00:00
+1  53cdb2fc8bc7dce0b6741e2150273451  ...           2018-08-13 00:00:00
+2  47770eb9100c2d0c44946d9cf07ec65d  ...           2018-09-04 00:00:00
+3  949d5b44dbf5de918fe9c16f97b45f8a  ...           2017-12-15 00:00:00
+4  ad21c59c0840e6cb83a9ceb5573f8159  ...           2018-02-26 00:00:00
+
+[5 rows x 8 columns]
+2026-12-02 10:33:45,346 - INFO - DataFrame loaded for olist_order_items_dataset.csv: 112650 rows and 7 columns
+2026-12-02 10:33:45,352 - INFO - First 5 rows:                            order_id  order_item_id  ...   price  freight_value
+0  00010242fe8c5a6d1ba2dd792cb16214              1  ...   58.90          13.29
+1  00018f77f2f0320c557190d7a144bdd3              1  ...  239.90          19.93
+2  000229ec398224ef6ca0657da4fc703e              1  ...  199.00          17.87
+3  00024acbcdf0a6daa1e931b038114c75              1  ...   12.99          12.79
+4  00042b26cf59d7ce69dfabb4e55b4fd9              1  ...  199.90          18.14
+
+[5 rows x 7 columns]
+2026-12-02 10:33:45,414 - INFO - DataFrame loaded for olist_order_payments_dataset.csv: 103886 rows and 5 columns
+2026-12-02 10:33:45,417 - INFO - First 5 rows:                            order_id  ...  payment_value
+0  b81ef226f3fe1789b1e8b2acac839d17  ...          99.33
+1  a9810da82917af2d9aefd1278f1dcfa0  ...          24.39
+2  25e8ea4e93396b6fa0d3dd708e76c1bd  ...          65.71
+3  ba78997921bbcdc1373bb41e913ab953  ...         107.78
+4  42fdf880ba16b47b59251dd489d4441a  ...         128.45
+
+[5 rows x 5 columns]
+2026-12-02 10:33:45,582 - INFO - DataFrame loaded for olist_order_reviews_dataset.csv: 99224 rows and 7 columns
+2026-12-02 10:33:45,587 - INFO - First 5 rows:                           review_id  ... review_answer_timestamp
+0  7bc2406110b926393aa56f80a40eba40  ...     2018-01-18 21:46:59
+1  80e641a11e56f04c1ad469d5645fdfde  ...     2018-03-11 03:05:13
+2  228ce5500dc1d8e020d8d1322874b6f0  ...     2018-02-18 14:36:24
+3  e64fb393e7b32834bb789ff8bb30750e  ...     2017-04-21 22:02:06
+4  f7c4243c7fe1938f181bec41a392bdeb  ...     2018-03-02 10:26:53
+
+[5 rows x 7 columns]
+2026-12-02 10:33:45,621 - INFO - DataFrame loaded for olist_products_dataset.csv: 32951 rows and 9 columns
+2026-12-02 10:33:45,629 - INFO - First 5 rows:                          product_id  ...  product_width_cm
+0  1e9e8ef04dbcff4541ed26657ea517e5  ...              14.0
+1  3aa071139cb16b67ca9e5dea641aaa2f  ...              20.0
+2  96bd76ec8810374ed1b65e291975717f  ...              15.0
+3  cef67bcfe19066a932b7673e239eb23d  ...              26.0
+4  9dc1a7de274444849c219cff195d0b71  ...              13.0
+
+[5 rows x 9 columns]
+2026-12-02 10:33:45,634 - INFO - DataFrame loaded for olist_sellers_dataset.csv: 3095 rows and 4 columns
+2026-12-02 10:33:45,637 - INFO - First 5 rows:                           seller_id  ... seller_state
+0  3442f8959a84dea7ee197c632cb2df15  ...           SP
+1  d1b65fc7debc3361ea86b5f14c68d2e2  ...           SP
+2  ce3ad9de960102d0677a81f5d0bb7b2d  ...           RJ
+3  c0f3eea2e14555b6faeea3dd58c1b1c3  ...           SP
+4  51a04a8a6bdcb23deccc82b0b80742cf  ...           SP
+
+[5 rows x 4 columns]
+2026-12-02 10:33:45,638 - INFO - DataFrame loaded for product_category_name_translation.csv: 71 rows and 2 columns
+2026-12-02 10:33:45,640 - INFO - First 5 rows:     product_category_name product_category_name_english
+0            beleza_saude                 health_beauty
+1  informatica_acessorios         computers_accessories
+2              automotivo                          auto
+3         cama_mesa_banho                bed_bath_table
+4        moveis_decoracao               furniture_decor
+2026-12-02 10:35:03,381 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 10:35:04,292 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 10:35:04,428 - INFO - DataFrame loaded for olist_customers_dataset.csv: 99441 rows and 5 columns
+2026-12-02 10:35:04,428 - INFO - Columns: ['customer_id', 'customer_unique_id', 'customer_zip_code_prefix', 'customer_city', 'customer_state']
+2026-12-02 10:35:04,662 - INFO - DataFrame loaded for olist_geolocation_dataset.csv: 1000163 rows and 5 columns
+2026-12-02 10:35:04,663 - INFO - Columns: ['geolocation_zip_code_prefix', 'geolocation_lat', 'geolocation_lng', 'geolocation_city', 'geolocation_state']
+2026-12-02 10:35:04,991 - INFO - DataFrame loaded for olist_orders_dataset.csv: 99441 rows and 8 columns
+2026-12-02 10:35:04,992 - INFO - Columns: ['order_id', 'customer_id', 'order_status', 'order_purchase_timestamp', 'order_approved_at', 'order_delivered_carrier_date', 'order_delivered_customer_date', 'order_estimated_delivery_date']
+2026-12-02 10:35:05,129 - INFO - DataFrame loaded for olist_order_items_dataset.csv: 112650 rows and 7 columns
+2026-12-02 10:35:05,129 - INFO - Columns: ['order_id', 'order_item_id', 'product_id', 'seller_id', 'shipping_limit_date', 'price', 'freight_value']
+2026-12-02 10:35:05,192 - INFO - DataFrame loaded for olist_order_payments_dataset.csv: 103886 rows and 5 columns
+2026-12-02 10:35:05,192 - INFO - Columns: ['order_id', 'payment_sequential', 'payment_type', 'payment_installments', 'payment_value']
+2026-12-02 10:35:05,362 - INFO - DataFrame loaded for olist_order_reviews_dataset.csv: 99224 rows and 7 columns
+2026-12-02 10:35:05,362 - INFO - Columns: ['review_id', 'order_id', 'review_score', 'review_comment_title', 'review_comment_message', 'review_creation_date', 'review_answer_timestamp']
+2026-12-02 10:35:05,395 - INFO - DataFrame loaded for olist_products_dataset.csv: 32951 rows and 9 columns
+2026-12-02 10:35:05,395 - INFO - Columns: ['product_id', 'product_category_name', 'product_name_lenght', 'product_description_lenght', 'product_photos_qty', 'product_weight_g', 'product_length_cm', 'product_height_cm', 'product_width_cm']
+2026-12-02 10:35:05,400 - INFO - DataFrame loaded for olist_sellers_dataset.csv: 3095 rows and 4 columns
+2026-12-02 10:35:05,400 - INFO - Columns: ['seller_id', 'seller_zip_code_prefix', 'seller_city', 'seller_state']
+2026-12-02 10:35:05,402 - INFO - DataFrame loaded for product_category_name_translation.csv: 71 rows and 2 columns
+2026-12-02 10:35:05,402 - INFO - Columns: ['product_category_name', 'product_category_name_english']
+2026-12-02 10:36:53,509 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 10:36:54,444 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 10:36:54,608 - INFO - DataFrame loaded for olist_customers_dataset.csv: 99441 rows and 5 columns
+2026-12-02 10:36:54,608 - INFO - Columns with 'id' in the name: ['customer_id', 'customer_unique_id']
+2026-12-02 10:36:54,900 - INFO - DataFrame loaded for olist_geolocation_dataset.csv: 1000163 rows and 5 columns
+2026-12-02 10:36:54,900 - INFO - Columns with 'id' in the name: []
+2026-12-02 10:36:55,109 - INFO - DataFrame loaded for olist_orders_dataset.csv: 99441 rows and 8 columns
+2026-12-02 10:36:55,110 - INFO - Columns with 'id' in the name: ['order_id', 'customer_id']
+2026-12-02 10:36:55,254 - INFO - DataFrame loaded for olist_order_items_dataset.csv: 112650 rows and 7 columns
+2026-12-02 10:36:55,255 - INFO - Columns with 'id' in the name: ['order_id', 'order_item_id', 'product_id', 'seller_id']
+2026-12-02 10:36:55,323 - INFO - DataFrame loaded for olist_order_payments_dataset.csv: 103886 rows and 5 columns
+2026-12-02 10:36:55,323 - INFO - Columns with 'id' in the name: ['order_id']
+2026-12-02 10:36:55,492 - INFO - DataFrame loaded for olist_order_reviews_dataset.csv: 99224 rows and 7 columns
+2026-12-02 10:36:55,492 - INFO - Columns with 'id' in the name: ['review_id', 'order_id']
+2026-12-02 10:36:55,526 - INFO - DataFrame loaded for olist_products_dataset.csv: 32951 rows and 9 columns
+2026-12-02 10:36:55,526 - INFO - Columns with 'id' in the name: ['product_id', 'product_width_cm']
+2026-12-02 10:36:55,531 - INFO - DataFrame loaded for olist_sellers_dataset.csv: 3095 rows and 4 columns
+2026-12-02 10:36:55,531 - INFO - Columns with 'id' in the name: ['seller_id']
+2026-12-02 10:36:55,534 - INFO - DataFrame loaded for product_category_name_translation.csv: 71 rows and 2 columns
+2026-12-02 10:36:55,534 - INFO - Columns with 'id' in the name: []
+2026-12-02 10:44:55,323 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 10:44:56,200 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 10:44:57,046 - INFO - Shape of dataset: (99441, 8)
+2026-12-02 10:44:57,046 - INFO - Columns in dataset with an id column: ['order_id', 'customer_id']
+2026-12-02 10:44:57,046 - INFO - Shape of dataset: (112650, 7)
+2026-12-02 10:44:57,046 - INFO - Columns in dataset with an id column: ['order_id', 'order_item_id', 'product_id', 'seller_id']
+2026-12-02 10:44:57,046 - INFO - Shape of dataset: (103886, 5)
+2026-12-02 10:44:57,046 - INFO - Columns in dataset with an id column: ['order_id']
+2026-12-02 10:44:57,047 - INFO - Shape of dataset: (99224, 7)
+2026-12-02 10:44:57,047 - INFO - Columns in dataset with an id column: ['review_id', 'order_id']
+2026-12-02 10:44:57,047 - INFO - Shape of dataset: (99441, 5)
+2026-12-02 10:44:57,047 - INFO - Columns in dataset with an id column: ['customer_id', 'customer_unique_id']
+2026-12-02 10:44:57,047 - INFO - Shape of dataset: (32951, 9)
+2026-12-02 10:44:57,047 - INFO - Columns in dataset with an id column: ['product_id', 'product_width_cm']
+2026-12-02 10:44:57,047 - INFO - Shape of dataset: (3095, 4)
+2026-12-02 10:44:57,047 - INFO - Columns in dataset with an id column: ['seller_id']
+2026-12-02 10:44:57,048 - INFO - Shape of dataset: (71, 2)
+2026-12-02 10:44:57,048 - INFO - Columns in dataset with an id column: []
+2026-12-02 10:46:02,954 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 10:46:03,872 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 10:50:03,645 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 10:50:04,526 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 10:50:05,369 - INFO - olist_orders_dataset.csv shape: (99441, 8)
+2026-12-02 10:50:05,369 - INFO - olist_order_items_dataset.csv shape: (112650, 7)
+2026-12-02 10:50:05,369 - INFO - olist_order_payments_dataset.csv shape: (103886, 5)
+2026-12-02 10:50:05,369 - INFO - olist_order_reviews_dataset.csv shape: (99224, 7)
+2026-12-02 10:50:05,369 - INFO - olist_customers_dataset.csv shape: (99441, 5)
+2026-12-02 10:50:05,369 - INFO - olist_products_dataset.csv shape: (32951, 9)
+2026-12-02 10:50:05,370 - INFO - olist_sellers_dataset.csv shape: (3095, 4)
+2026-12-02 10:50:05,370 - INFO - product_category_name_translation.csv shape: (71, 2)
+2026-12-02 10:53:08,051 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 10:53:08,853 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 10:58:05,379 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 10:58:06,221 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 10:58:06,509 - INFO - olist_orders_dataset.csv shape: (99441, 8)
+2026-12-02 10:58:06,509 - INFO - ID columns in olist_orders_dataset.csv: ['order_id', 'customer_id']
+2026-12-02 10:58:06,643 - INFO - olist_order_items_dataset.csv shape: (112650, 7)
+2026-12-02 10:58:06,645 - INFO - ID columns in olist_order_items_dataset.csv: ['order_id', 'order_item_id', 'product_id', 'seller_id']
+2026-12-02 10:58:06,715 - INFO - olist_order_payments_dataset.csv shape: (103886, 5)
+2026-12-02 10:58:06,716 - INFO - ID columns in olist_order_payments_dataset.csv: ['order_id']
+2026-12-02 10:58:06,896 - INFO - olist_order_reviews_dataset.csv shape: (99224, 7)
+2026-12-02 10:58:06,897 - INFO - ID columns in olist_order_reviews_dataset.csv: ['review_id', 'order_id']
+2026-12-02 10:58:07,004 - INFO - olist_customers_dataset.csv shape: (99441, 5)
+2026-12-02 10:58:07,005 - INFO - ID columns in olist_customers_dataset.csv: ['customer_id', 'customer_unique_id']
+2026-12-02 10:58:07,043 - INFO - olist_products_dataset.csv shape: (32951, 9)
+2026-12-02 10:58:07,043 - INFO - ID columns in olist_products_dataset.csv: ['product_id', 'product_width_cm']
+2026-12-02 10:58:07,048 - INFO - olist_sellers_dataset.csv shape: (3095, 4)
+2026-12-02 10:58:07,048 - INFO - ID columns in olist_sellers_dataset.csv: ['seller_id']
+2026-12-02 10:58:07,051 - INFO - product_category_name_translation.csv shape: (71, 2)
+2026-12-02 10:58:07,052 - INFO - ID columns in product_category_name_translation.csv: []
+2026-12-02 10:59:10,328 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 10:59:11,257 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 10:59:11,502 - INFO - orders shape: (99441, 8)
+2026-12-02 10:59:11,502 - INFO - ID columns in orders: ['order_id', 'customer_id']
+2026-12-02 10:59:11,624 - INFO - items shape: (112650, 7)
+2026-12-02 10:59:11,624 - INFO - ID columns in items: ['order_id', 'order_item_id', 'product_id', 'seller_id']
+2026-12-02 10:59:11,688 - INFO - payments shape: (103886, 5)
+2026-12-02 10:59:11,688 - INFO - ID columns in payments: ['order_id']
+2026-12-02 10:59:11,849 - INFO - reviews shape: (99224, 7)
+2026-12-02 10:59:11,850 - INFO - ID columns in reviews: ['review_id', 'order_id']
+2026-12-02 10:59:11,944 - INFO - customers shape: (99441, 5)
+2026-12-02 10:59:11,944 - INFO - ID columns in customers: ['customer_id', 'customer_unique_id']
+2026-12-02 10:59:11,976 - INFO - products shape: (32951, 9)
+2026-12-02 10:59:11,976 - INFO - ID columns in products: ['product_id', 'product_width_cm']
+2026-12-02 10:59:11,980 - INFO - sellers shape: (3095, 4)
+2026-12-02 10:59:11,980 - INFO - ID columns in sellers: ['seller_id']
+2026-12-02 10:59:11,983 - INFO - category_translation shape: (71, 2)
+2026-12-02 10:59:11,983 - INFO - ID columns in category_translation: []
+2026-12-02 11:12:08,087 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 11:12:09,003 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 11:12:09,269 - INFO - orders df shape: (99441, 8)
+2026-12-02 11:12:09,446 - INFO - items df shape: (112650, 7)
+2026-12-02 11:12:09,537 - INFO - payments df shape: (103886, 5)
+2026-12-02 11:12:09,775 - INFO - reviews df shape: (99224, 7)
+2026-12-02 11:12:09,942 - INFO - customers df shape: (99441, 5)
+2026-12-02 11:12:09,993 - INFO - products df shape: (32951, 9)
+2026-12-02 11:12:10,002 - INFO - sellers df shape: (3095, 4)
+2026-12-02 11:12:10,011 - INFO - category_translation df shape: (71, 2)
+2026-12-02 11:12:10,090 - INFO - Minimum date in orders for column order_purchase_timestamp: 2016-09-04 21:15:19
+2026-12-02 11:12:10,091 - INFO - Maximum date in orders for column order_purchase_timestamp: 2018-10-17 17:30:18
+2026-12-02 11:18:02,833 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 11:18:03,766 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 11:18:04,009 - INFO - orders df shape: (99441, 8)
+2026-12-02 11:18:04,168 - INFO - items df shape: (112650, 7)
+2026-12-02 11:18:04,247 - INFO - payments df shape: (103886, 5)
+2026-12-02 11:18:04,423 - INFO - reviews df shape: (99224, 7)
+2026-12-02 11:18:04,537 - INFO - customers df shape: (99441, 5)
+2026-12-02 11:18:04,576 - INFO - products df shape: (32951, 9)
+2026-12-02 11:18:04,586 - INFO - sellers df shape: (3095, 4)
+2026-12-02 11:18:04,591 - INFO - category_translation df shape: (71, 2)
+2026-12-02 11:18:04,676 - INFO - Minimum date in orders for column order_purchase_timestamp: 2016-09-04 21:15:19
+2026-12-02 11:18:04,677 - INFO - Maximum date in orders for column order_purchase_timestamp: 2018-10-17 17:30:18
+2026-12-02 11:18:04,888 - INFO - Connecting to DuckDB and creating a database for the datasets.
+2026-12-02 11:18:05,205 - INFO - Registered orders DataFrame with DuckDB.
+2026-12-02 11:18:05,205 - INFO - All dataset DataFrames registered with DuckDB successfully.
+2026-12-02 11:18:05,207 - INFO - Registered items DataFrame with DuckDB.
+2026-12-02 11:18:05,207 - INFO - All dataset DataFrames registered with DuckDB successfully.
+2026-12-02 11:18:05,209 - INFO - Registered payments DataFrame with DuckDB.
+2026-12-02 11:18:05,209 - INFO - All dataset DataFrames registered with DuckDB successfully.
+2026-12-02 11:18:05,210 - INFO - Registered reviews DataFrame with DuckDB.
+2026-12-02 11:18:05,210 - INFO - All dataset DataFrames registered with DuckDB successfully.
+2026-12-02 11:18:05,214 - INFO - Registered customers DataFrame with DuckDB.
+2026-12-02 11:18:05,214 - INFO - All dataset DataFrames registered with DuckDB successfully.
+2026-12-02 11:18:05,216 - INFO - Registered products DataFrame with DuckDB.
+2026-12-02 11:18:05,217 - INFO - All dataset DataFrames registered with DuckDB successfully.
+2026-12-02 11:18:05,218 - INFO - Registered sellers DataFrame with DuckDB.
+2026-12-02 11:18:05,218 - INFO - All dataset DataFrames registered with DuckDB successfully.
+2026-12-02 11:18:05,220 - INFO - Registered category_translation DataFrame with DuckDB.
+2026-12-02 11:18:05,220 - INFO - All dataset DataFrames registered with DuckDB successfully.
+2026-12-02 11:18:05,221 - ERROR - DataFrame category_translation not found in globals().
+2026-12-02 11:20:22,403 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 11:20:23,469 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 11:20:23,739 - INFO - orders df shape: (99441, 8)
+2026-12-02 11:20:23,901 - INFO - items df shape: (112650, 7)
+2026-12-02 11:20:23,966 - INFO - payments df shape: (103886, 5)
+2026-12-02 11:20:24,134 - INFO - reviews df shape: (99224, 7)
+2026-12-02 11:20:24,235 - INFO - customers df shape: (99441, 5)
+2026-12-02 11:20:24,271 - INFO - products df shape: (32951, 9)
+2026-12-02 11:20:24,279 - INFO - sellers df shape: (3095, 4)
+2026-12-02 11:20:24,284 - INFO - category_translation df shape: (71, 2)
+2026-12-02 11:20:24,340 - INFO - Minimum date in orders for column order_purchase_timestamp: 2016-09-04 21:15:19
+2026-12-02 11:20:24,341 - INFO - Maximum date in orders for column order_purchase_timestamp: 2018-10-17 17:30:18
+2026-12-02 11:20:24,547 - INFO - Connecting to DuckDB and creating a database for the datasets.
+2026-12-02 11:20:24,641 - ERROR - DataFrame category_translation not found in globals().
+2026-12-02 11:22:00,958 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 11:22:01,975 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 11:22:02,357 - INFO - orders df shape: (99441, 8)
+2026-12-02 11:22:02,531 - INFO - items df shape: (112650, 7)
+2026-12-02 11:22:02,616 - INFO - payments df shape: (103886, 5)
+2026-12-02 11:22:02,909 - INFO - reviews df shape: (99224, 7)
+2026-12-02 11:22:03,016 - INFO - customers df shape: (99441, 5)
+2026-12-02 11:22:03,055 - INFO - products df shape: (32951, 9)
+2026-12-02 11:22:03,064 - INFO - sellers df shape: (3095, 4)
+2026-12-02 11:22:03,070 - INFO - category_translation df shape: (71, 2)
+2026-12-02 11:22:03,123 - INFO - Minimum date in orders for column order_purchase_timestamp: 2016-09-04 21:15:19
+2026-12-02 11:22:03,124 - INFO - Maximum date in orders for column order_purchase_timestamp: 2018-10-17 17:30:18
+2026-12-02 11:22:03,326 - INFO - Connecting to DuckDB and creating a database for the datasets.
+2026-12-02 11:32:21,899 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 11:32:25,581 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 11:32:25,918 - INFO - orders df shape: (99441, 8)
+2026-12-02 11:32:26,142 - INFO - items df shape: (112650, 7)
+2026-12-02 11:32:26,266 - INFO - payments df shape: (103886, 5)
+2026-12-02 11:32:26,488 - INFO - reviews df shape: (99224, 7)
+2026-12-02 11:32:26,707 - INFO - customers df shape: (99441, 5)
+2026-12-02 11:32:26,797 - INFO - products df shape: (32951, 9)
+2026-12-02 11:32:26,828 - INFO - sellers df shape: (3095, 4)
+2026-12-02 11:32:26,842 - INFO - category_translation df shape: (71, 2)
+2026-12-02 11:32:26,974 - INFO - Minimum date in orders for column order_purchase_timestamp: 2016-09-04 21:15:19
+2026-12-02 11:32:26,975 - INFO - Maximum date in orders for column order_purchase_timestamp: 2018-10-17 17:30:18
+2026-12-02 11:32:27,497 - INFO - Connecting to DuckDB and creating a database for the datasets.
+2026-12-02 11:34:58,299 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 11:35:00,381 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 11:35:00,790 - INFO - orders df shape: (99441, 8)
+2026-12-02 11:35:01,051 - INFO - items df shape: (112650, 7)
+2026-12-02 11:35:01,172 - INFO - payments df shape: (103886, 5)
+2026-12-02 11:35:01,494 - INFO - reviews df shape: (99224, 7)
+2026-12-02 11:35:01,734 - INFO - customers df shape: (99441, 5)
+2026-12-02 11:35:01,807 - INFO - products df shape: (32951, 9)
+2026-12-02 11:35:01,824 - INFO - sellers df shape: (3095, 4)
+2026-12-02 11:35:01,834 - INFO - category_translation df shape: (71, 2)
+2026-12-02 11:35:01,971 - INFO - Minimum date in orders for column order_purchase_timestamp: 2016-09-04 21:15:19
+2026-12-02 11:35:01,973 - INFO - Maximum date in orders for column order_purchase_timestamp: 2018-10-17 17:30:18
+2026-12-02 11:35:02,465 - INFO - Connecting to DuckDB and creating a database for the datasets.
+2026-12-02 12:16:50,795 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 12:16:51,789 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 12:16:52,200 - INFO - orders df shape: (99441, 8)
+2026-12-02 12:16:52,418 - INFO - items df shape: (112650, 7)
+2026-12-02 12:16:52,516 - INFO - payments df shape: (103886, 5)
+2026-12-02 12:16:52,742 - INFO - reviews df shape: (99224, 7)
+2026-12-02 12:16:52,887 - INFO - customers df shape: (99441, 5)
+2026-12-02 12:16:52,940 - INFO - products df shape: (32951, 9)
+2026-12-02 12:16:52,950 - INFO - sellers df shape: (3095, 4)
+2026-12-02 12:16:52,961 - INFO - category_translation df shape: (71, 2)
+2026-12-02 12:16:53,068 - INFO - Minimum date in orders for column order_purchase_timestamp: 2016-09-04 21:15:19
+2026-12-02 12:16:53,069 - INFO - Maximum date in orders for column order_purchase_timestamp: 2018-10-17 17:30:18
+2026-12-02 12:16:53,404 - INFO - Connecting to DuckDB and creating a database for the datasets.
+2026-12-02 12:39:44,606 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 12:39:45,520 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 12:39:45,883 - INFO - orders DataFrame shape: (99441, 8)
+2026-12-02 12:39:45,884 - INFO - ID columns in orders DataFrame: ['order_id', 'customer_id']
+2026-12-02 12:39:46,064 - INFO - items DataFrame shape: (112650, 7)
+2026-12-02 12:39:46,064 - INFO - ID columns in items DataFrame: ['order_id', 'order_item_id', 'product_id', 'seller_id']
+2026-12-02 12:39:46,125 - INFO - payments DataFrame shape: (103886, 5)
+2026-12-02 12:39:46,125 - INFO - ID columns in payments DataFrame: ['order_id']
+2026-12-02 12:39:46,317 - INFO - reviews DataFrame shape: (99224, 7)
+2026-12-02 12:39:46,317 - INFO - ID columns in reviews DataFrame: ['review_id', 'order_id']
+2026-12-02 12:39:46,441 - INFO - customers DataFrame shape: (99441, 5)
+2026-12-02 12:39:46,441 - INFO - ID columns in customers DataFrame: ['customer_id', 'customer_unique_id']
+2026-12-02 12:39:46,482 - INFO - products DataFrame shape: (32951, 9)
+2026-12-02 12:39:46,482 - INFO - ID columns in products DataFrame: ['product_id', 'product_width_cm']
+2026-12-02 12:39:46,488 - INFO - sellers DataFrame shape: (3095, 4)
+2026-12-02 12:39:46,488 - INFO - ID columns in sellers DataFrame: ['seller_id']
+2026-12-02 12:39:46,491 - INFO - category_translation DataFrame shape: (71, 2)
+2026-12-02 12:39:46,491 - INFO - ID columns in category_translation DataFrame: []
+2026-12-02 12:40:09,323 - INFO - Data cleaning reports written to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.json and C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.txt
+2026-12-02 12:40:09,324 - INFO - Quality checks found 1 errors and 3 warnings.
+2026-12-02 12:43:43,190 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 12:43:44,242 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 12:43:44,528 - INFO - orders DataFrame shape: (99441, 8)
+2026-12-02 12:43:44,528 - INFO - ID columns in orders DataFrame: ['order_id', 'customer_id']
+2026-12-02 12:43:44,701 - INFO - items DataFrame shape: (112650, 7)
+2026-12-02 12:43:44,701 - INFO - ID columns in items DataFrame: ['order_id', 'order_item_id', 'product_id', 'seller_id']
+2026-12-02 12:43:44,765 - INFO - payments DataFrame shape: (103886, 5)
+2026-12-02 12:43:44,766 - INFO - ID columns in payments DataFrame: ['order_id']
+2026-12-02 12:43:44,924 - INFO - reviews DataFrame shape: (99224, 7)
+2026-12-02 12:43:44,924 - INFO - ID columns in reviews DataFrame: ['review_id', 'order_id']
+2026-12-02 12:43:45,020 - INFO - customers DataFrame shape: (99441, 5)
+2026-12-02 12:43:45,020 - INFO - ID columns in customers DataFrame: ['customer_id', 'customer_unique_id']
+2026-12-02 12:43:45,052 - INFO - products DataFrame shape: (32951, 9)
+2026-12-02 12:43:45,052 - INFO - ID columns in products DataFrame: ['product_id', 'product_width_cm']
+2026-12-02 12:43:45,056 - INFO - sellers DataFrame shape: (3095, 4)
+2026-12-02 12:43:45,057 - INFO - ID columns in sellers DataFrame: ['seller_id']
+2026-12-02 12:43:45,058 - INFO - category_translation DataFrame shape: (71, 2)
+2026-12-02 12:43:45,060 - INFO - ID columns in category_translation DataFrame: []
+2026-12-02 12:43:47,063 - INFO - Data cleaning reports written to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.json, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.txt, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.html
+2026-12-02 12:43:47,063 - INFO - Quality checks found 1 errors and 3 warnings.
+2026-12-02 12:46:48,013 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 12:46:49,515 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 13:08:14,345 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 13:08:15,994 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 13:09:11,321 - INFO - Data cleaning reports written to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.json, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.txt, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.html
+2026-12-02 13:10:31,169 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 13:10:32,565 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 13:14:56,696 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 13:15:02,707 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 13:15:08,026 - INFO - Data cleaning reports written to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.json, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.txt, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.html
+2026-12-02 13:15:08,027 - INFO - Quality checks found 1 errors and 3 warnings.
+2026-12-02 13:28:43,327 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 13:28:45,386 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 13:28:50,415 - INFO - Data cleaning reports written to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.json, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.txt, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.html
+2026-12-02 13:28:50,415 - INFO - Quality checks found 1 errors and 3 warnings.
+2026-12-02 13:41:31,361 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 13:41:33,594 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 13:41:39,506 - INFO - Data cleaning reports written to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.json, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.txt, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.html
+2026-12-02 13:41:39,506 - INFO - Quality checks found 1 errors and 3 warnings.
+2026-12-02 14:07:56,287 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 14:07:57,241 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 14:08:01,426 - INFO - Data cleaning reports written to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.json, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.txt, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.html
+2026-12-02 14:08:01,427 - INFO - Quality checks found 1 errors and 3 warnings.
+2026-12-02 14:24:45,091 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 14:24:45,996 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 14:26:05,969 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 14:26:06,984 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 14:26:11,522 - INFO - Data cleaning reports written to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.json, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.txt, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.html
+2026-12-02 14:26:11,522 - INFO - Quality checks found 1 errors and 3 warnings.
+2026-12-02 14:46:48,071 - INFO - ===================== Data Processing Starts =====================
+2026-12-02 14:46:49,005 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-02 14:46:52,745 - INFO - Data cleaning reports written to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.json, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.txt, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_cleaning_report.html
+2026-12-02 14:46:52,745 - INFO - Quality checks found 1 errors and 3 warnings.
+2026-12-02 14:46:52,801 - INFO - Minimum date in orders for column order_purchase_timestamp: 2016-09-04 21:15:19
+2026-12-02 14:47:22,145 - INFO - Maximum date in orders for column order_purchase_timestamp: 2018-10-17 17:30:18
+2026-12-02 14:47:22,376 - INFO - Connecting to DuckDB and creating a database for the datasets.
+2026-12-02 14:47:22,733 - INFO - Registered orders DataFrame with DuckDB.
+2026-12-02 14:47:22,736 - INFO - Registered items DataFrame with DuckDB.
+2026-12-02 14:47:22,738 - INFO - Registered payments DataFrame with DuckDB.
+2026-12-02 14:47:22,740 - INFO - Registered reviews DataFrame with DuckDB.
+2026-12-02 14:47:22,743 - INFO - Registered customers DataFrame with DuckDB.
+2026-12-02 14:47:22,745 - INFO - Registered products DataFrame with DuckDB.
+2026-12-02 14:47:22,748 - INFO - Registered sellers DataFrame with DuckDB.
+2026-12-02 14:47:22,750 - INFO - Registered category_translation DataFrame with DuckDB.
+2026-12-02 14:47:22,755 - INFO - All dataset files loaded successfully. Total files: 8

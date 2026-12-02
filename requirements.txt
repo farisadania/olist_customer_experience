@@ -1,0 +1,4 @@
+kagglehub
+pandas
+logging
+duckdb
