@@ -2,10 +2,10 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Debug: Data Processing",
+      "name": "Debug: Customer Experience Pipeline",
       "type": "debugpy",
       "request": "launch",
-      "module": "src.run_data_processing",
+      "module": "src.run_customer_experience_pipeline",
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
       "justMyCode": true

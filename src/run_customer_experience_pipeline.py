@@ -1,25 +1,28 @@
-'''Downloads Olist datasets, generates quality reports, and registers tables with DuckDB.
+'''Downloads Olist datasets, generates quality reports, and builds order-level features.
 
 Inputs:
     KaggleHub's Olist dataset and its CSV files.
 Outputs:
     A processing log, project-wide HTML report, organized relationship and quality exports,
-    and DataFrames registered with DuckDB.
+    and an order-level feature CSV.
 '''
 
 import kagglehub
 import pandas as pd
 import logging
 from pathlib import Path
-import duckdb
 if __package__:
     from .data_quality_report import build_cleaning_report, write_cleaning_report
+    from .order_level_features import build_order_level_dataset
 else:
     from data_quality_report import build_cleaning_report, write_cleaning_report
+    from order_level_features import build_order_level_dataset
+
+logger = logging.getLogger(__name__)
 
 # Configure a file log for this processing run.
-logging.basicConfig(filename='data_processing.log', level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
-logging.info("===================== Data Processing Starts =====================")
+logging.basicConfig(filename='customer_experience_pipeline.log', level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.info("===================== Running Customer Experience Pipeline =====================")
 
 # Download the complete dataset folder from KaggleHub.
 path = kagglehub.dataset_download("olistbr/brazilian-ecommerce")
@@ -40,6 +43,7 @@ def load_dataset_files(dataset_dir, filename):
     Raises:
         FileNotFoundError: If the requested CSV file is not in the dataset directory.
     '''
+    logger.info("Loading dataset file %s.", filename)
     file_path = dataset_dir / filename
     if not file_path.is_file():
         raise FileNotFoundError(f"Dataset file not found: {file_path}")
@@ -78,13 +82,30 @@ geolocation_zip_prefixes = set(
     )["geolocation_zip_code_prefix"].dropna()
 )
 
-# Generate quality reports before modifying dates or registering the tables.
+# Build the source quality report before creating the derived feature dataset.
 report = build_cleaning_report(all_datasets, dataset_dir, dataset_filenames)
+order_level_dataset = build_order_level_dataset(all_datasets)
+processed_data_dir = Path(__file__).resolve().parent.parent / "data" / "processed"
+processed_data_dir.mkdir(parents=True, exist_ok=True)
+order_level_dataset_path = processed_data_dir / "order_level_features.csv"
+order_level_dataset.to_csv(
+    order_level_dataset_path,
+    index=False,
+    encoding="utf-8-sig",
+)
+logging.info(
+    f"Order-level feature dataset written to {order_level_dataset_path} "
+    f"({len(order_level_dataset):,} orders)."
+)
+
+# Generate the project report with all three views.
 report_paths = write_cleaning_report(
-    report,
-    Path(__file__).resolve().parent.parent / "reports",
-    all_datasets,
-    geolocation_zip_prefixes,
+    report=report,
+    output_dir=Path(__file__).resolve().parent.parent / "reports",
+    datasets=all_datasets,
+    order_level_dataset=order_level_dataset,
+    order_level_dataset_path=order_level_dataset_path,
+    geolocation_zip_prefixes=geolocation_zip_prefixes,
 )
 logging.info(f"Data quality reports written to {', '.join(str(report_path) for report_path in report_paths)}")
 logging.info(
@@ -92,20 +113,4 @@ logging.info(
     f"and {report['summary']['issues_by_severity']['warning']} warnings."
 )
 
-# Register the processed DataFrames with DuckDB, then always close the connection.
-conn = None
-try:
-    logging.info("Connecting to DuckDB and creating a database for the datasets.")
-    conn = duckdb.connect(database='olist_data.duckdb', read_only=False)
-
-    for df_name, df in all_datasets.items():
-        conn.register(df_name, df)
-        logging.info(f"Registered {df_name} DataFrame with DuckDB.")
-except Exception:
-    logging.exception("Error occurred while connecting to DuckDB or registering DataFrames.")
-    raise
-finally:
-    if conn is not None:
-        conn.close()
-
-logging.info(f"All dataset files loaded successfully. Total files: {len(all_datasets)}")
+logging.info("===================== Customer Experience Pipeline Completed =====================")

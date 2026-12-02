@@ -1,4 +1,3 @@
 kagglehub
 pandas
 logging
-duckdb

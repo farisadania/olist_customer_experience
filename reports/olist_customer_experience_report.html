@@ -54,6 +54,7 @@
 <div class="tab-list" role="tablist" aria-label="Report sections">
 <button id="relationships-tab" class="tab-button active" type="button" role="tab" aria-selected="true" aria-controls="relationships-panel" onclick="showReportTab('relationships-panel', this)">Dataset Relationships</button>
 <button id="quality-tab" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="quality-panel" onclick="showReportTab('quality-panel', this)">Data Quality Report</button>
+<button id="order-level-tab" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="order-level-panel" onclick="showReportTab('order-level-panel', this)">Order-Level Dataset</button>
 </div>
 <section id="relationships-panel" class="tab-panel" role="tabpanel" aria-labelledby="relationships-tab">
 <h2>Dataset Relationships</h2><p class="muted">These summaries show how records connect across the loaded tables and the geolocation lookup.</p><div class="diagram-scroll"><svg class="relationship-diagram" viewBox="0 0 1250 420" role="img"
@@ -165,7 +166,7 @@
 </section>
 <section id="quality-panel" class="tab-panel" role="tabpanel" aria-labelledby="quality-tab" hidden>
 <h2>Data Quality Report</h2>
-<p class="meta">Generated (UTC): 2026-12-02T16:57:55.830468+00:00</p>
+<p class="meta">Generated (UTC): 2026-12-02T17:43:54.394476+00:00</p>
 <p class="meta">Source: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2</p>
 <div class="summary">
 <div class="card">Datasets<strong>8</strong></div>
@@ -226,6 +227,9 @@
 <p class="muted">71 rows, 2 columns, 0 duplicate rows</p>
 <table><thead><tr><th>Column</th><th>Type</th><th>Missing</th><th>Missing %</th><th>Distinct</th><th>Numeric summary</th><th>Top values</th></tr></thead><tbody><tr><td>product_category_name</td><td>str</td><td>0</td><td>0.00%</td><td>71</td><td></td><td></td></tr><tr><td>product_category_name_english</td><td>str</td><td>0</td><td>0.00%</td><td>71</td><td></td><td></td></tr></tbody></table>
 </section>
+</section>
+<section id="order-level-panel" class="tab-panel" role="tabpanel" aria-labelledby="order-level-tab" hidden>
+<h2>Order-Level Analytical Dataset</h2><p class="muted">One row per order. Item and payment records are aggregated separately before joining to avoid multiplying values.</p><p><a href="../data/processed/order_level_features.csv" download>Download order-level feature CSV</a></p><div class="summary"><div class="card">Orders<strong>99,441</strong></div><div class="card">Columns<strong>24</strong></div><div class="card">Derived features<strong>16</strong></div><div class="card">Total item value<strong>13,591,643.70</strong></div><div class="card">Total freight<strong>2,251,909.54</strong></div><div class="card">Total payment value<strong>16,008,872.12</strong></div><div class="card">Orders with reviews<strong>98,673</strong></div></div><h3>Derived feature definitions</h3><table><thead><tr><th>Feature</th><th>Definition</th></tr></thead><tbody><tr><td>customer_state</td><td>State recorded for the order&#x27;s customer.</td></tr><tr><td>item_count</td><td>Number of order-item rows.</td></tr><tr><td>total_item_value</td><td>Sum of item prices for the order.</td></tr><tr><td>total_freight_value</td><td>Sum of item freight values for the order.</td></tr><tr><td>seller_count</td><td>Number of distinct sellers in the order.</td></tr><tr><td>product_count</td><td>Number of distinct products in the order.</td></tr><tr><td>main_product_category</td><td>Most common item category; ties use higher total item value, then alphabetical order. Original category names are retained when untranslated.</td></tr><tr><td>payment_value</td><td>Sum of payment values recorded for the order.</td></tr><tr><td>max_installments</td><td>Maximum installment count among the order&#x27;s payment rows.</td></tr><tr><td>main_payment_type</td><td>Payment type with the greatest summed value; ties are resolved alphabetically.</td></tr><tr><td>latest_review_id</td><td>Review ID from the selected latest review for the order.</td></tr><tr><td>latest_review_score</td><td>Score from the selected latest review.</td></tr><tr><td>latest_review_comment_title</td><td>Title from the selected latest review.</td></tr><tr><td>latest_review_comment_message</td><td>Comment from the selected latest review.</td></tr><tr><td>latest_review_creation_date</td><td>Creation date of the selected latest review.</td></tr><tr><td>latest_review_answer_timestamp</td><td>Answer timestamp of the selected latest review.</td></tr></tbody></table><p class="muted">For orders with multiple reviews, the latest is selected by creation date, then answer timestamp, then original source-row order. Review fields are outcomes and should be excluded from predictors when predicting review score.</p>
 </section>
 <script>
                 function showReportTab(panelId, button) {

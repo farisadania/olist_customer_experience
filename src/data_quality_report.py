@@ -9,11 +9,16 @@ Outputs:
 import csv
 import html
 import json
+import logging
+import os
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
+
+
+logger = logging.getLogger(__name__)
 
 
 # Define expected unique keys for each Olist table.
@@ -119,6 +124,7 @@ def _add_issue(
     Returns:
         None. The issues list is updated in place.
     '''
+    logger.info("Adding %s issue for %s: %s (%s rows).", severity, table, check, count)
     # Create the required fields for this quality finding.
     issue = {
         "severity": severity,
@@ -158,6 +164,7 @@ def _row_positions(mask):
     Returns:
         A list of zero-based integer row positions.
     '''
+    logger.info("Finding row positions for affected records.")
     return mask.to_numpy().nonzero()[0].tolist()
 
 
@@ -173,6 +180,7 @@ def _describe_issue(check, table, columns=None, details=None):
     Returns:
         A short explanation suitable for non-technical report readers.
     '''
+    logger.info("Describing %s finding for %s.", check, table)
     # Tailor relationship and date explanations with the involved column names.
     if check == "unmatched_foreign_key":
         column = columns[0] if columns else "value"
@@ -204,6 +212,7 @@ def _format_issue_example(issue):
     Returns:
         A readable example description, or an empty string when no example exists.
     '''
+    logger.info("Formatting example for %s finding.", issue.get("check", "unknown"))
     # Show the duplicate primary-key column names without exposing the key values here.
     if "duplicate_key_example" in issue:
         return ", ".join(issue["duplicate_key_example"])
@@ -236,6 +245,7 @@ def _format_issue_description_html(issue):
     Returns:
         HTML-formatted description with dynamic text escaped.
     '''
+    logger.info("Formatting HTML description for %s finding.", issue.get("check", "unknown"))
     # Bold the table and reference fields in unmatched-key explanations.
     if issue["check"] == "unmatched_foreign_key" and issue.get("columns"):
         source_field = f"{issue['table']}.{issue['columns'][0]}"
@@ -273,6 +283,7 @@ def _profile_column(series):
         A dictionary containing the column's type, missingness, cardinality,
         and applicable numeric or categorical summaries.
     '''
+    logger.info("Profiling column %s.", series.name)
     # Measure missingness and cardinality for the column.
     null_count = int(series.isna().sum())
     profile = {
@@ -313,6 +324,7 @@ def build_cleaning_report(datasets, source_dir, dataset_filenames):
     Returns:
         A dictionary containing dataset profiles, quality findings, and summary counts.
     '''
+    logger.info("Building the data quality report for %s datasets.", len(datasets))
     # Set up containers for findings, per-table profiles, and parsed dates.
     issues = []
     dataset_reports = {}
@@ -591,6 +603,7 @@ def _html_table(headers, rows, trusted_html_cells=None):
     Returns:
         An HTML string containing the escaped table markup.
     '''
+    logger.info("Rendering an HTML table.")
     trusted_html_cells = trusted_html_cells or set()
 
     # Escape table headings and values before embedding them in HTML.
@@ -619,6 +632,7 @@ def _missing_relationship_columns(datasets, required_fields):
     Returns:
         A list of missing table-qualified field names.
     '''
+    logger.info("Checking required relationship columns.")
     return [
         f"{table}.{column}"
         for table, column in required_fields
@@ -636,6 +650,7 @@ def _relationship_rows(datasets, geolocation_zip_prefixes=None):
     Returns:
         Table rows describing each relationship and its observed record counts.
     '''
+    logger.info("Summarizing dataset relationships.")
     rows = []
 
     # Summarize customers who place orders and those with multiple orders.
@@ -902,6 +917,7 @@ def _relationship_diagram_svg():
     Returns:
         Accessible SVG markup showing tables, join fields, and relationship direction.
     '''
+    logger.info("Rendering the dataset relationship diagram.")
     return """<svg class="relationship-diagram" viewBox="0 0 1250 420" role="img"
         aria-labelledby="relationship-diagram-title relationship-diagram-description">
         <title id="relationship-diagram-title">Olist dataset relationship map</title>
@@ -1020,6 +1036,7 @@ def _relationship_coverage_rows(datasets, geolocation_zip_prefixes=None):
     Returns:
         A list of relationship labels, matched counts, and denominator counts.
     '''
+    logger.info("Calculating relationship match coverage.")
     coverage_rows = []
 
     # Measure orders linked to a known customer record.
@@ -1143,6 +1160,7 @@ def _render_relationship_coverage(datasets, geolocation_zip_prefixes=None):
     Returns:
         HTML markup for the relationship coverage bars.
     '''
+    logger.info("Rendering relationship coverage.")
     rows = _relationship_coverage_rows(datasets, geolocation_zip_prefixes)
     sections = [
         "<h3>Relationship match coverage</h3>",
@@ -1175,6 +1193,7 @@ def _render_relationship_report(datasets, geolocation_zip_prefixes=None):
     Returns:
         HTML markup for the relationship overview.
     '''
+    logger.info("Rendering the dataset relationship report.")
     return "".join(
         [
             "<h2>Dataset Relationships</h2>",
@@ -1191,17 +1210,91 @@ def _render_relationship_report(datasets, geolocation_zip_prefixes=None):
     )
 
 
-def _render_html_report(report, datasets, geolocation_zip_prefixes=None):
+def _render_order_level_report(order_level_dataset, order_columns, dataset_link):
+    '''Renders the order-level analytical dataset summary and feature definitions.
+
+    Args:
+        order_level_dataset: One-row-per-order analytical DataFrame.
+        order_columns: Original columns retained from the orders table.
+        dataset_link: Relative link from the report HTML to the exported CSV.
+
+    Returns:
+        HTML markup for the order-level dataset overview.
+    '''
+    logger.info("Rendering the order-level dataset report.")
+    feature_descriptions = {
+        "customer_state": "State recorded for the order's customer.",
+        "item_count": "Number of order-item rows.",
+        "total_item_value": "Sum of item prices for the order.",
+        "total_freight_value": "Sum of item freight values for the order.",
+        "seller_count": "Number of distinct sellers in the order.",
+        "product_count": "Number of distinct products in the order.",
+        "main_product_category": (
+            "Most common item category; ties use higher total item value, then "
+            "alphabetical order. Original category names are retained when untranslated."
+        ),
+        "payment_value": "Sum of payment values recorded for the order.",
+        "max_installments": "Maximum installment count among the order's payment rows.",
+        "main_payment_type": (
+            "Payment type with the greatest summed value; ties are resolved alphabetically."
+        ),
+        "latest_review_id": "Review ID from the selected latest review for the order.",
+        "latest_review_score": "Score from the selected latest review.",
+        "latest_review_comment_title": "Title from the selected latest review.",
+        "latest_review_comment_message": "Comment from the selected latest review.",
+        "latest_review_creation_date": "Creation date of the selected latest review.",
+        "latest_review_answer_timestamp": "Answer timestamp of the selected latest review.",
+    }
+    feature_columns = [
+        column for column in order_level_dataset.columns if column not in order_columns
+    ]
+    feature_rows = [
+        [
+            column,
+            feature_descriptions.get(column, "Derived order-level feature."),
+        ]
+        for column in feature_columns
+    ]
+    sections = [
+        "<h2>Order-Level Analytical Dataset</h2>",
+        '<p class="muted">One row per order. Item and payment records are aggregated separately before joining to avoid multiplying values.</p>',
+        f'<p><a href="{html.escape(dataset_link, quote=True)}" download>Download order-level feature CSV</a></p>',
+        '<div class="summary">',
+        f'<div class="card">Orders<strong>{len(order_level_dataset):,}</strong></div>',
+        f'<div class="card">Columns<strong>{len(order_level_dataset.columns):,}</strong></div>',
+        f'<div class="card">Derived features<strong>{len(feature_columns):,}</strong></div>',
+        f'<div class="card">Total item value<strong>{order_level_dataset["total_item_value"].sum():,.2f}</strong></div>',
+        f'<div class="card">Total freight<strong>{order_level_dataset["total_freight_value"].sum():,.2f}</strong></div>',
+        f'<div class="card">Total payment value<strong>{order_level_dataset["payment_value"].sum():,.2f}</strong></div>',
+        f'<div class="card">Orders with reviews<strong>{order_level_dataset["latest_review_id"].notna().sum():,}</strong></div>',
+        "</div>",
+        "<h3>Derived feature definitions</h3>",
+        _html_table(["Feature", "Definition"], feature_rows),
+        '<p class="muted">For orders with multiple reviews, the latest is selected by creation date, then answer timestamp, then original source-row order. Review fields are outcomes and should be excluded from predictors when predicting review score.</p>',
+    ]
+    return "".join(sections)
+
+
+def _render_html_report(
+    report,
+    datasets,
+    order_level_dataset,
+    order_level_dataset_link,
+    geolocation_zip_prefixes=None,
+):
     '''Renders the quality report as a complete, browser-viewable HTML document.
 
     Args:
         report: Quality report dictionary produced by build_cleaning_report.
         datasets: Mapping of table names to the DataFrames used for the report.
+        order_level_dataset: One-row-per-order analytical DataFrame.
+        order_level_dataset_link: Relative path from the HTML report to the dataset CSV.
         geolocation_zip_prefixes: Optional set of ZIP prefixes from the geolocation lookup.
 
     Returns:
         A complete HTML document as a string.
     '''
+    logger.info("Rendering the combined project HTML report.")
     # Start the document with tabs, a mobile-friendly layout, and styling.
     summary = report["summary"]
     sections = [
@@ -1265,6 +1358,9 @@ def _render_html_report(report, datasets, geolocation_zip_prefixes=None):
         '<button id="quality-tab" class="tab-button" type="button" role="tab" '
         'aria-selected="false" aria-controls="quality-panel" '
         'onclick="showReportTab(\'quality-panel\', this)">Data Quality Report</button>',
+        '<button id="order-level-tab" class="tab-button" type="button" role="tab" '
+        'aria-selected="false" aria-controls="order-level-panel" '
+        'onclick="showReportTab(\'order-level-panel\', this)">Order-Level Dataset</button>',
         "</div>",
         '<section id="relationships-panel" class="tab-panel" role="tabpanel" '
         'aria-labelledby="relationships-tab">',
@@ -1402,9 +1498,17 @@ def _render_html_report(report, datasets, geolocation_zip_prefixes=None):
             sections.append(_html_table(["Column", "Minimum", "Maximum", "Invalid"], date_rows))
         sections.append("</section>")
 
-    # Close the report panel and add tab behavior for the two report views.
+    # Close the quality panel, add the order-level tab, and enable tab switching.
     sections.extend(
         [
+            "</section>",
+            '<section id="order-level-panel" class="tab-panel" role="tabpanel" '
+            'aria-labelledby="order-level-tab" hidden>',
+            _render_order_level_report(
+                order_level_dataset,
+                datasets["orders"].columns,
+                order_level_dataset_link,
+            ),
             "</section>",
             """<script>
                 function showReportTab(panelId, button) {
@@ -1439,6 +1543,7 @@ def _write_findings_csv(report, datasets, csv_path, check=None):
     Returns:
         None. The CSV file is written to csv_path.
     '''
+    logger.info("Writing quality findings CSV to %s.", csv_path)
     # Build a shared record-column set while retaining source column names.
     record_fields = []
     for dataframe in datasets.values():
@@ -1509,6 +1614,7 @@ def _write_original_finding_rows_csv(report, datasets, csv_path, check):
     Returns:
         None. The original source records are written to csv_path.
     '''
+    logger.info("Writing original %s finding rows to %s.", check, csv_path)
     # Gather affected row positions and ensure the export has one source schema.
     issues = [issue for issue in report["issues"] if issue["check"] == check]
     source_tables = {issue["table"] for issue in issues}
@@ -1561,6 +1667,7 @@ def _write_relationship_csvs(datasets, geolocation_zip_prefixes, output_dir):
     Returns:
         A tuple containing the relationship summary and coverage CSV paths.
     '''
+    logger.info("Writing relationship CSV exports to %s.", output_dir)
     relationships_path = output_dir / "data_relationships.csv"
     coverage_path = output_dir / "relationship_match_coverage.csv"
 
@@ -1589,19 +1696,29 @@ def _write_relationship_csvs(datasets, geolocation_zip_prefixes, output_dir):
     return relationships_path, coverage_path
 
 
-def write_cleaning_report(report, output_dir, datasets, geolocation_zip_prefixes=None):
+def write_cleaning_report(
+    report,
+    output_dir,
+    datasets,
+    order_level_dataset,
+    order_level_dataset_path,
+    geolocation_zip_prefixes=None,
+):
     '''Writes project-wide HTML and organized relationship and quality report outputs.
 
     Args:
         report: Quality report dictionary produced by build_cleaning_report.
         output_dir: Root reports directory.
         datasets: Mapping of table names to the source DataFrames.
+        order_level_dataset: One-row-per-order analytical DataFrame.
+        order_level_dataset_path: Path where the order-level CSV is written.
         geolocation_zip_prefixes: Optional set of ZIP prefixes for the relationship overview.
 
     Returns:
         A tuple containing JSON, text, HTML, quality CSV, check-specific CSV, and
         relationship CSV paths.
     '''
+    logger.info("Writing project reports to %s.", output_dir)
     # Keep the combined report at the root and organize its data exports by topic.
     reports_dir = Path(output_dir)
     project_reports_dir = reports_dir / "data_relationships_and_quality"
@@ -1613,6 +1730,9 @@ def write_cleaning_report(report, output_dir, datasets, geolocation_zip_prefixes
     json_path = quality_dir / "data_relationship_and_quality.json"
     text_path = quality_dir / "data_relationship_and_quality.txt"
     html_path = reports_dir / "olist_customer_experience_report.html"
+    order_level_dataset_link = Path(
+        os.path.relpath(order_level_dataset_path, reports_dir)
+    ).as_posix()
     csv_path = quality_dir / "data_quality_findings.csv"
     check_csv_paths = {
         "duplicate_primary_key": quality_dir / "duplicate_primary_key.csv",
@@ -1707,7 +1827,13 @@ def write_cleaning_report(report, output_dir, datasets, geolocation_zip_prefixes
     # Write text, HTML, and CSV outputs, then return every generated path.
     text_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     html_path.write_text(
-        _render_html_report(report, datasets, geolocation_zip_prefixes),
+        _render_html_report(
+            report,
+            datasets,
+            order_level_dataset,
+            order_level_dataset_link,
+            geolocation_zip_prefixes,
+        ),
         encoding="utf-8",
     )
     for check, check_csv_path in check_csv_paths.items():

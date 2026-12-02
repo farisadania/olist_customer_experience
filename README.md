@@ -27,14 +27,14 @@ From the repository root, create and activate a virtual environment, install the
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python src\run_data_processing.py
+python src\run_customer_experience_pipeline.py
 ```
 
-The script downloads the dataset if it is not already available in the KaggleHub cache. It builds the quality report before parsing configured date columns and registering the DataFrames with DuckDB.
+The script downloads the dataset if it is not already available in the KaggleHub cache. It builds the quality report and order-level feature dataset from the source tables, then exports the reports and feature CSV.
 
 ## Reports and investigation files
 
-The combined, project-wide HTML report is written to `reports\olist_customer_experience_report.html`. Its tabs currently contain dataset relationships and data quality; later project stages can add their outputs as additional tabs.
+The combined, project-wide HTML report is written to `reports\olist_customer_experience_report.html`. Its tabs contain dataset relationships, data quality, and the order-level analytical dataset; later project stages can add their outputs as additional tabs.
 
 Supporting exports are organized under `reports\data_relationships_and_quality\`:
 
@@ -51,7 +51,19 @@ Supporting exports are organized under `reports\data_relationships_and_quality\`
 
 The relationship CSVs export the relationship summaries and coverage metrics shown in the HTML report; they do not contain joined source records. The three finding-specific quality CSVs contain only the original source-table columns. They are sorted by the table's primary key: `review_id`, `product_id`, or `order_id`, respectively. The timestamp file combines the affected rows from both timestamp checks without duplicating an order that violates both.
 
-The HTML report's first tab maps the main dataset relationships and shows match-coverage bars, followed by summaries of repeat customers, order items, product-category translations, seller activity, payment behavior, review scores by order status, and customer/seller ZIP-prefix coverage. The second tab contains the existing quality findings, examples, and dataset profiles.
+The HTML report's first tab maps the main dataset relationships and shows match-coverage bars, followed by summaries of repeat customers, order items, product-category translations, seller activity, payment behavior, review scores by order status, and customer/seller ZIP-prefix coverage. The second tab contains the quality findings, examples, and dataset profiles. The third tab summarizes the order-level feature dataset, defines its derived fields, and links to the CSV export.
+
+## Order-level analytical dataset
+
+The pipeline creates `data\processed\order_level_features.csv`, with one row per order. It retains the order columns and adds aggregated item, payment, customer-state, and latest-review fields. Item and payment records are aggregated separately before joining to orders to prevent their multiple rows from multiplying each other.
+
+- Item count is the number of item rows; item value and freight are summed; seller and product counts are distinct counts.
+- The main product category is the category with the most item rows, with ties resolved by total item value and then alphabetically. English translations are used when available; otherwise the original category name is retained.
+- Payment value is summed, maximum installments are retained, and the main payment type is the type with the largest summed value, with alphabetical tie-breaking.
+- The latest review is selected by creation date, then answer timestamp; exact ties use source-row order. All selected review fields are prefixed with `latest_`. Review fields are outcomes, so they should not be used as predictors when the target is review score.
+- Orders without item or payment records remain in the dataset. Their corresponding counts and totals are zero; missing values within existing source rows remain missing.
+
+The source tables are not modified. The exported table is an analytical feature dataset, not a cleaned replacement for the source data.
 
 ## Current findings
 
@@ -85,7 +97,8 @@ The affected rows are relevant to calculations of the corresponding elapsed time
 ## Project status and next steps
 
 - The quality checks and investigation exports are implemented in [`src/data_quality_report.py`](src/data_quality_report.py).
-- Dataset loading, report generation, date parsing, and DuckDB registration are implemented in [`src/run_data_processing.py`](src/run_data_processing.py).
-- No cleaned dataset is created yet; the current findings do not trigger automatic deletion.
-- The script registers DataFrames with DuckDB and then closes the connection. Those registrations are connection-scoped, so persistent DuckDB tables still need to be created before they can be used in a later session.
-- The next step is to define cleaning rules, create cleaned copies while preserving the original data, rerun the quality checks, and persist the cleaned tables for analysis.
+- Order-level aggregation is implemented in [`src/order_level_features.py`](src/order_level_features.py).
+- Dataset loading, report generation, and feature export are implemented in [`src/run_customer_experience_pipeline.py`](src/run_customer_experience_pipeline.py).
+- No source rows are removed or corrected; the current findings do not trigger automatic cleaning.
+- The source and derived datasets are processed with Pandas; the order-level dataset is exported to `data\processed\order_level_features.csv`.
+- The next step is to define a modeling target and validate candidate features, including which review fields are appropriate for the intended prediction task.
