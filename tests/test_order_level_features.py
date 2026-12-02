@@ -3,6 +3,7 @@ import unittest
 
 import pandas as pd
 
+from src.data_quality_report import _render_order_level_report
 from src.order_level_features import build_order_level_dataset
 
 
@@ -149,6 +150,31 @@ class OrderLevelFeatureTests(unittest.TestCase):
         self.assertTrue(
             any("build_order_level_dataset failed" in message for message in logs.output)
         )
+
+    def test_order_level_report_displays_only_the_first_five_rows(self):
+        logger.info("Testing the order-level report example rows.")
+        dataset = pd.DataFrame(
+            {
+                "order_id": [f"sample-{index}" for index in range(1, 7)],
+                "customer_state": ["SP"] * 6,
+                "item_count": [1, 2, 3, 4, 5, 6],
+                "total_item_value": [10, 20, 30, 40, 50, 60],
+                "total_freight_value": [1, 2, 3, 4, 5, 6],
+                "payment_value": [11, 22, 33, 44, 55, 66],
+                "latest_review_id": [f"review-{index}" for index in range(1, 7)],
+            }
+        )
+
+        report_html = _render_order_level_report(
+            dataset,
+            ["order_id", "customer_state"],
+            "order_level_features.csv",
+        )
+
+        self.assertIn("<h3>Example rows (first 5)</h3>", report_html)
+        for index in range(1, 6):
+            self.assertIn(f"<td>sample-{index}</td>", report_html)
+        self.assertNotIn("sample-6", report_html)
 
 
 if __name__ == "__main__":

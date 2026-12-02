@@ -22,11 +22,11 @@ logger = logging.getLogger(__name__)
 
 # Configure a file log for this processing run.
 logging.basicConfig(filename='customer_experience_pipeline.log', level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
-logging.info("===================== Running Customer Experience Pipeline =====================")
+logger.info("===================== Running Customer Experience Pipeline =====================")
 
 # Download the complete dataset folder from KaggleHub.
 path = kagglehub.dataset_download("olistbr/brazilian-ecommerce")
-logging.info(f"Path to dataset files: {path}")
+logger.info("Path to dataset files: %s", path)
 dataset_dir = Path(path)
 
 # Load one named CSV from the downloaded dataset folder.
@@ -69,7 +69,7 @@ for filename, variablename in dataset_to_name_dict.items():
     all_datasets[variablename] = dataset
     dataset_filenames[variablename] = filename
     if dataset.empty:
-        logging.warning(f"Dataset file {filename} is empty.")
+        logger.warning("Dataset file %s is empty.", filename)
 
 # Load only ZIP prefixes from the large geolocation lookup for the relationship overview.
 geolocation_path = dataset_dir / "olist_geolocation_dataset.csv"
@@ -93,9 +93,10 @@ order_level_dataset.to_csv(
     index=False,
     encoding="utf-8-sig",
 )
-logging.info(
-    f"Order-level feature dataset written to {order_level_dataset_path} "
-    f"({len(order_level_dataset):,} orders)."
+logger.info(
+    "Order-level feature dataset written to %s (%s orders).",
+    order_level_dataset_path,
+    f"{len(order_level_dataset):,}",
 )
 
 # Generate the project report with all three views.
@@ -107,10 +108,14 @@ report_paths = write_cleaning_report(
     order_level_dataset_path=order_level_dataset_path,
     geolocation_zip_prefixes=geolocation_zip_prefixes,
 )
-logging.info(f"Data quality reports written to {', '.join(str(report_path) for report_path in report_paths)}")
-logging.info(
-    f"Quality checks found {report['summary']['issues_by_severity']['error']} errors "
-    f"and {report['summary']['issues_by_severity']['warning']} warnings."
+logger.info(
+    "Data quality reports written to %s",
+    ", ".join(str(report_path) for report_path in report_paths),
+)
+logger.info(
+    "Quality checks found %s errors and %s warnings.",
+    report["summary"]["issues_by_severity"]["error"],
+    report["summary"]["issues_by_severity"]["warning"],
 )
 
-logging.info("===================== Customer Experience Pipeline Completed =====================")
+logger.info("===================== Customer Experience Pipeline Completed =====================")

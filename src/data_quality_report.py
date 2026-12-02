@@ -1255,6 +1255,10 @@ def _render_order_level_report(order_level_dataset, order_columns, dataset_link)
         ]
         for column in feature_columns
     ]
+    example_rows = order_level_dataset.head(5).fillna("").itertuples(
+        index=False,
+        name=None,
+    )
     sections = [
         "<h2>Order-Level Analytical Dataset</h2>",
         '<p class="muted">One row per order. Item and payment records are aggregated separately before joining to avoid multiplying values.</p>',
@@ -1267,6 +1271,10 @@ def _render_order_level_report(order_level_dataset, order_columns, dataset_link)
         f'<div class="card">Total freight<strong>{order_level_dataset["total_freight_value"].sum():,.2f}</strong></div>',
         f'<div class="card">Total payment value<strong>{order_level_dataset["payment_value"].sum():,.2f}</strong></div>',
         f'<div class="card">Orders with reviews<strong>{order_level_dataset["latest_review_id"].notna().sum():,}</strong></div>',
+        "</div>",
+        "<h3>Example rows (first 5)</h3>",
+        '<div class="table-scroll">',
+        _html_table(order_level_dataset.columns.tolist(), example_rows),
         "</div>",
         "<h3>Derived feature definitions</h3>",
         _html_table(["Feature", "Definition"], feature_rows),
