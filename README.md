@@ -57,11 +57,11 @@ The latest generated report covers 550,759 rows across eight tables and contains
 | Warning | `orders` | Timestamp order violation | 1,359 | `order_approved_at` is later than `order_delivered_carrier_date`. |
 | Warning | `orders` | Timestamp order violation | 23 | `order_delivered_carrier_date` is later than `order_delivered_customer_date`. |
 
-### Interpreting the duplicate review ID finding
+### What the duplicate review IDs show
 
-The 1,603 affected review rows contain 789 repeated `review_id` values. In the loaded dataset, every repeated ID belongs to different orders and customers. There are no exact duplicate review rows, and no repeated `(review_id, order_id)` pairs. This is therefore an identifier collision in the source data, not evidence that the affected review records are redundant. Do not remove these rows solely because `review_id` repeats.
+The 1,603 affected review rows contain 789 repeated `review_id` values. In the loaded dataset, each repeated ID is associated with different orders and customers. There are no exact duplicate review rows, and no repeated `(review_id, order_id)` pairs. This shows that the repeated IDs identify distinct review records in this dataset, rather than duplicate copies of the same rows.
 
-For processing, `(review_id, order_id)` is unique in this dataset and can be used as a working row identifier, while retaining the original `review_id` and its quality finding. Join reviews to orders using `order_id`, then join order items using `order_id` and products using `product_id`. A review belongs to an order, which can contain multiple `order_item_id` rows; therefore, joining a review to items can repeat the review fields once per item. That expected join multiplication is separate from the repeated IDs already present in the reviews table.
+This finding is useful for distinguishing repeated identifiers from redundant records and for tracing each review to its associated order. The `(review_id, order_id)` pair is unique in the loaded dataset. Reviews are associated with orders, and an order can contain multiple `order_item_id` rows; consequently, joining reviews to order items can repeat review details once per item. That join behavior is separate from the repeated IDs already present in the reviews table. Product IDs and categories from the associated orders provide additional context for investigating the repeated IDs, but do not by themselves establish why the IDs were reused.
 
 The findings are diagnostic: the pipeline reports and exports affected rows but does not remove them. Review the records and choose documented cleaning rules before creating a cleaned dataset.
 
