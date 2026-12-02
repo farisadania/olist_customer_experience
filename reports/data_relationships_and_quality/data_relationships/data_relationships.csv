@@ -1,0 +1,9 @@
+﻿relationship,how_records_connect,observed_in_dataset
+Customer → order,An order references a customer record; a customer may place multiple orders.,"99,441 orders link to 99,441 customer records; 2,997 unique customers have multiple orders."
+Order → items,An order may contain several item rows.,"112,650 item rows link to 98,666 orders; 9,803 orders have multiple items (maximum 21 items per order)."
+Item → product and seller,Each item is associated with a product and a seller.,"112,650 of 112,650 item rows reference a listed product; 112,650 reference a listed seller."
+Product → category translation,A product category can map to an English category description.,"32,951 of 32,951 catalog products appear in order items; 32,328 products have translated categories, 13 have an untranslated category, and 610 have no category value."
+Seller → order items,Seller activity can be examined through the items they fulfill.,"3,095 of 3,095 listed sellers appear in order items; the most active seller is associated with 2,033 item rows."
+Order → payments,"An order may have several payment records, with type and installment details.","103,886 payment rows link to 99,440 orders; 2,961 orders have multiple payment records. Common types: credit_card (76,795), boleto (19,784), voucher (5,775); average installments: 2.85."
+Order status → reviews,Review scores can be compared with order status and delivery dates.,"96,478 delivered orders; 95,832 have reviews; 525 have multiple review records. Average recorded score: delivered 4.16, other statuses 1.75."
+Customer/seller → geolocation,Customer and seller ZIP prefixes can be connected to geographic coordinates.,"Customer ZIP prefixes match for 99,163 of 99,441 records; seller ZIP prefixes match for 3,088 of 3,095 records; the lookup contains 19,015 distinct prefixes."

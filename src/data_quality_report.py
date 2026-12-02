@@ -1,9 +1,9 @@
-'''Profiles dataset tables, checks data quality, and writes CSV, text, JSON, and HTML reports.
+'''Profiles dataset tables, checks data quality, and writes organized project reports.
 
 Inputs:
     A mapping of table names to DataFrames, the source directory, and source filenames.
 Outputs:
-    A quality report dictionary and CSV, JSON, text, and HTML report files in the requested output directory.
+    A quality report dictionary, project-wide HTML report, and relationship and quality exports.
 '''
 
 import csv
@@ -609,16 +609,600 @@ def _html_table(headers, rows, trusted_html_cells=None):
     return f"<table><thead><tr>{header_html}</tr></thead><tbody>{row_html}</tbody></table>"
 
 
-def _render_html_report(report):
+def _missing_relationship_columns(datasets, required_fields):
+    '''Finds relationship fields that are unavailable in the loaded datasets.
+
+    Args:
+        datasets: Mapping of table names to their DataFrames.
+        required_fields: Sequence of (table name, column name) pairs.
+
+    Returns:
+        A list of missing table-qualified field names.
+    '''
+    return [
+        f"{table}.{column}"
+        for table, column in required_fields
+        if table not in datasets or column not in datasets[table].columns
+    ]
+
+
+def _relationship_rows(datasets, geolocation_zip_prefixes=None):
+    '''Summarizes customer, order, item, product, seller, payment, review, and location links.
+
+    Args:
+        datasets: Mapping of table names to their DataFrames.
+        geolocation_zip_prefixes: Optional set of ZIP prefixes available in the geolocation lookup.
+
+    Returns:
+        Table rows describing each relationship and its observed record counts.
+    '''
+    rows = []
+
+    # Summarize customers who place orders and those with multiple orders.
+    fields = [
+        ("customers", "customer_id"),
+        ("customers", "customer_unique_id"),
+        ("orders", "customer_id"),
+        ("orders", "order_id"),
+    ]
+    missing = _missing_relationship_columns(datasets, fields)
+    if missing:
+        summary = f"Unavailable; missing fields: {', '.join(missing)}."
+    else:
+        customer_lookup = datasets["customers"][
+            ["customer_id", "customer_unique_id"]
+        ].drop_duplicates("customer_id")
+        orders = datasets["orders"]
+        linked_orders = orders.merge(customer_lookup, on="customer_id", how="inner")
+        orders_per_customer = (
+            linked_orders.dropna(subset=["customer_unique_id"])
+            .groupby("customer_unique_id")["order_id"]
+            .nunique()
+        )
+        summary = (
+            f'{linked_orders["order_id"].nunique():,} orders link to '
+            f'{linked_orders["customer_id"].nunique():,} customer records; '
+            f"{int(orders_per_customer.gt(1).sum()):,} unique customers have multiple orders."
+        )
+    rows.append(
+        [
+            "Customer → order",
+            "An order references a customer record; a customer may place multiple orders.",
+            summary,
+        ]
+    )
+
+    # Summarize order item counts for orders that exist in the orders table.
+    fields = [("orders", "order_id"), ("items", "order_id"), ("items", "order_item_id")]
+    missing = _missing_relationship_columns(datasets, fields)
+    if missing:
+        summary = f"Unavailable; missing fields: {', '.join(missing)}."
+    else:
+        order_ids = datasets["orders"]["order_id"].dropna().drop_duplicates()
+        linked_items = datasets["items"][datasets["items"]["order_id"].isin(order_ids)]
+        items_per_order = linked_items.groupby("order_id").size()
+        maximum_items = int(items_per_order.max()) if not items_per_order.empty else 0
+        summary = (
+            f"{len(linked_items):,} item rows link to {len(items_per_order):,} orders; "
+            f"{int(items_per_order.gt(1).sum()):,} orders have multiple items "
+            f"(maximum {maximum_items:,} items per order)."
+        )
+    rows.append(["Order → items", "An order may contain several item rows.", summary])
+
+    # Summarize item rows that reference known products and sellers.
+    fields = [
+        ("items", "product_id"),
+        ("items", "seller_id"),
+        ("products", "product_id"),
+        ("sellers", "seller_id"),
+    ]
+    missing = _missing_relationship_columns(datasets, fields)
+    if missing:
+        summary = f"Unavailable; missing fields: {', '.join(missing)}."
+    else:
+        items = datasets["items"]
+        product_ids = datasets["products"]["product_id"].dropna()
+        seller_ids = datasets["sellers"]["seller_id"].dropna()
+        summary = (
+            f"{int(items['product_id'].isin(product_ids).sum()):,} of {len(items):,} item rows "
+            "reference a listed product; "
+            f"{int(items['seller_id'].isin(seller_ids).sum()):,} reference a listed seller."
+        )
+    rows.append(["Item → product and seller", "Each item is associated with a product and a seller.", summary])
+
+    # Summarize products appearing in orders and translated product categories.
+    fields = [
+        ("items", "product_id"),
+        ("products", "product_id"),
+        ("products", "product_category_name"),
+        ("category_translation", "product_category_name"),
+    ]
+    missing = _missing_relationship_columns(datasets, fields)
+    if missing:
+        summary = f"Unavailable; missing fields: {', '.join(missing)}."
+    else:
+        items = datasets["items"]
+        products = datasets["products"]
+        product_ids = set(products["product_id"].dropna())
+        ordered_product_ids = set(items["product_id"].dropna()) & product_ids
+        product_categories = products["product_category_name"]
+        translated_categories = set(
+            datasets["category_translation"]["product_category_name"].dropna()
+        )
+        has_category = product_categories.notna()
+        has_translation = product_categories.isin(translated_categories)
+        translated_products = int((has_category & has_translation).sum())
+        unmatched_categories = int((has_category & ~has_translation).sum())
+        missing_categories = int((~has_category).sum())
+        summary = (
+            f"{len(ordered_product_ids):,} of {len(product_ids):,} catalog products appear "
+            f"in order items; {translated_products:,} products have translated categories, "
+            f"{unmatched_categories:,} have an untranslated category, and "
+            f"{missing_categories:,} have no category value."
+        )
+    rows.append(
+        [
+            "Product → category translation",
+            "A product category can map to an English category description.",
+            summary,
+        ]
+    )
+
+    # Summarize seller activity through the order-item records.
+    fields = [("items", "seller_id"), ("sellers", "seller_id")]
+    missing = _missing_relationship_columns(datasets, fields)
+    if missing:
+        summary = f"Unavailable; missing fields: {', '.join(missing)}."
+    else:
+        items = datasets["items"]
+        seller_ids = set(datasets["sellers"]["seller_id"].dropna())
+        linked_items = items[items["seller_id"].isin(seller_ids)]
+        items_per_seller = linked_items.groupby("seller_id").size()
+        maximum_items = int(items_per_seller.max()) if not items_per_seller.empty else 0
+        summary = (
+            f"{items_per_seller.size:,} of {len(seller_ids):,} listed sellers appear in "
+            f"order items; the most active seller is associated with {maximum_items:,} item rows."
+        )
+    rows.append(
+        [
+            "Seller → order items",
+            "Seller activity can be examined through the items they fulfill.",
+            summary,
+        ]
+    )
+
+    # Summarize payment rows linked to orders and orders with multiple payments.
+    fields = [
+        ("orders", "order_id"),
+        ("payments", "order_id"),
+        ("payments", "payment_type"),
+        ("payments", "payment_installments"),
+    ]
+    missing = _missing_relationship_columns(datasets, fields)
+    if missing:
+        summary = f"Unavailable; missing fields: {', '.join(missing)}."
+    else:
+        order_ids = datasets["orders"]["order_id"].dropna().drop_duplicates()
+        linked_payments = datasets["payments"][datasets["payments"]["order_id"].isin(order_ids)]
+        payments_per_order = linked_payments.groupby("order_id").size()
+        top_payment_types = linked_payments["payment_type"].value_counts().head(3)
+        payment_type_summary = ", ".join(
+            f"{payment_type} ({count:,})"
+            for payment_type, count in top_payment_types.items()
+        ) or "none recorded"
+        average_installments = pd.to_numeric(
+            linked_payments["payment_installments"],
+            errors="coerce",
+        ).mean()
+        installments_summary = (
+            f"{average_installments:.2f}"
+            if pd.notna(average_installments)
+            else "N/A"
+        )
+        summary = (
+            f"{len(linked_payments):,} payment rows link to {len(payments_per_order):,} orders; "
+            f"{int(payments_per_order.gt(1).sum()):,} orders have multiple payment records. "
+            f"Common types: {payment_type_summary}; average installments: {installments_summary}."
+        )
+    rows.append(
+        [
+            "Order → payments",
+            "An order may have several payment records, with type and installment details.",
+            summary,
+        ]
+    )
+
+    # Summarize review scores alongside order status.
+    fields = [
+        ("orders", "order_id"),
+        ("orders", "order_status"),
+        ("reviews", "order_id"),
+        ("reviews", "review_score"),
+    ]
+    missing = _missing_relationship_columns(datasets, fields)
+    if missing:
+        summary = f"Unavailable; missing fields: {', '.join(missing)}."
+    else:
+        orders = datasets["orders"]
+        delivered_orders = orders.loc[
+            orders["order_status"].astype("string").str.casefold().eq("delivered"),
+            "order_id",
+        ].dropna().drop_duplicates()
+        order_status = orders[["order_id", "order_status"]].drop_duplicates("order_id")
+        linked_reviews = datasets["reviews"].merge(order_status, on="order_id", how="inner")
+        review_scores = pd.to_numeric(linked_reviews["review_score"], errors="coerce")
+        order_status_values = linked_reviews["order_status"].astype("string").str.casefold()
+        delivered_mask = order_status_values.eq("delivered").fillna(False)
+        other_status_mask = order_status_values.notna() & ~delivered_mask
+        delivered_reviews_per_order = linked_reviews.loc[delivered_mask].groupby("order_id").size()
+        delivered_average = review_scores.loc[delivered_mask].mean()
+        other_average = review_scores.loc[other_status_mask].mean()
+        delivered_average_text = (
+            f"{delivered_average:.2f}" if pd.notna(delivered_average) else "N/A"
+        )
+        other_average_text = f"{other_average:.2f}" if pd.notna(other_average) else "N/A"
+        summary = (
+            f"{len(delivered_orders):,} delivered orders; "
+            f"{delivered_reviews_per_order.size:,} have reviews; "
+            f"{int(delivered_reviews_per_order.gt(1).sum()):,} have multiple review records. "
+            f"Average recorded score: delivered {delivered_average_text}, "
+            f"other statuses {other_average_text}."
+        )
+    rows.append(
+        [
+            "Order status → reviews",
+            "Review scores can be compared with order status and delivery dates.",
+            summary,
+        ]
+    )
+
+    # Summarize customer and seller ZIP-prefix matches to the geolocation lookup.
+    fields = [
+        ("customers", "customer_zip_code_prefix"),
+        ("sellers", "seller_zip_code_prefix"),
+    ]
+    missing = _missing_relationship_columns(datasets, fields)
+    if missing:
+        summary = f"Unavailable; missing fields: {', '.join(missing)}."
+    elif geolocation_zip_prefixes is None:
+        summary = "Geolocation ZIP-prefix lookup is not loaded."
+    else:
+        customer_matches = int(
+            datasets["customers"]["customer_zip_code_prefix"]
+            .isin(geolocation_zip_prefixes)
+            .sum()
+        )
+        seller_matches = int(
+            datasets["sellers"]["seller_zip_code_prefix"]
+            .isin(geolocation_zip_prefixes)
+            .sum()
+        )
+        summary = (
+            f"Customer ZIP prefixes match for {customer_matches:,} of "
+            f"{len(datasets['customers']):,} records; seller ZIP prefixes match for "
+            f"{seller_matches:,} of {len(datasets['sellers']):,} records; "
+            f"the lookup contains {len(geolocation_zip_prefixes):,} distinct prefixes."
+        )
+    rows.append(
+        [
+            "Customer/seller → geolocation",
+            "Customer and seller ZIP prefixes can be connected to geographic coordinates.",
+            summary,
+        ]
+    )
+    return rows
+
+
+def _relationship_diagram_svg():
+    '''Creates an inline SVG diagram of the main Olist dataset relationships.
+
+    Args:
+        None.
+
+    Returns:
+        Accessible SVG markup showing tables, join fields, and relationship direction.
+    '''
+    return """<svg class="relationship-diagram" viewBox="0 0 1250 420" role="img"
+        aria-labelledby="relationship-diagram-title relationship-diagram-description">
+        <title id="relationship-diagram-title">Olist dataset relationship map</title>
+        <desc id="relationship-diagram-description">
+            Customer identities connect to customer records and orders. Orders connect to
+            items, payments, and reviews. Items connect to products and sellers. Products
+            connect to category translations. Customer and seller ZIP prefixes connect to
+            the geolocation lookup.
+        </desc>
+        <defs>
+            <marker id="relationship-arrow" markerWidth="10" markerHeight="8"
+                refX="9" refY="4" orient="auto">
+                <path d="M0,0 L10,4 L0,8 z" class="arrow-head"></path>
+            </marker>
+        </defs>
+        <path d="M200 86 H245" class="relationship-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="222" y="75" class="edge-label">identity</text>
+        <path d="M415 86 H460" class="relationship-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="438" y="75" class="edge-label">customer_id</text>
+        <path d="M610 86 H660" class="relationship-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="635" y="75" class="edge-label">order_id</text>
+        <path d="M825 76 C865 76 870 48 910 48" class="relationship-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="858" y="48" class="edge-label">product_id</text>
+        <path d="M825 100 C865 100 870 148 910 148" class="relationship-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="858" y="132" class="edge-label">seller_id</text>
+        <path d="M1065 48 H1090" class="relationship-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="1077" y="38" class="edge-label">category</text>
+        <path d="M535 122 V220" class="relationship-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="543" y="178" class="edge-label">order_id</text>
+        <path d="M610 110 C635 145 670 195 715 220" class="relationship-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="646" y="175" class="edge-label">order_id</text>
+        <path d="M330 122 V350 H987 V327" class="relationship-edge geo-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="650" y="342" class="edge-label">ZIP prefix</text>
+        <path d="M988 188 V255" class="relationship-edge geo-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="996" y="225" class="edge-label">ZIP prefix</text>
+        <g class="relationship-node">
+            <rect x="30" y="50" width="170" height="72" rx="9"></rect>
+            <text x="115" y="80" text-anchor="middle">
+                <tspan x="115">Customer identities</tspan>
+                <tspan x="115" dy="20" class="node-field">customer_unique_id</tspan>
+            </text>
+        </g>
+        <g class="relationship-node">
+            <rect x="245" y="50" width="170" height="72" rx="9"></rect>
+            <text x="330" y="80" text-anchor="middle">
+                <tspan x="330">Customer records</tspan>
+                <tspan x="330" dy="20" class="node-field">customer_id</tspan>
+            </text>
+        </g>
+        <g class="relationship-node">
+            <rect x="460" y="50" width="150" height="72" rx="9"></rect>
+            <text x="535" y="80" text-anchor="middle">
+                <tspan x="535">Orders</tspan>
+                <tspan x="535" dy="20" class="node-field">order_id</tspan>
+            </text>
+        </g>
+        <g class="relationship-node">
+            <rect x="660" y="50" width="165" height="72" rx="9"></rect>
+            <text x="742" y="80" text-anchor="middle">
+                <tspan x="742">Order items</tspan>
+                <tspan x="742" dy="20" class="node-field">order_item_id</tspan>
+            </text>
+        </g>
+        <g class="relationship-node">
+            <rect x="910" y="12" width="155" height="72" rx="9"></rect>
+            <text x="987" y="42" text-anchor="middle">
+                <tspan x="987">Products</tspan>
+                <tspan x="987" dy="20" class="node-field">product_id</tspan>
+            </text>
+        </g>
+        <g class="relationship-node">
+            <rect x="1090" y="12" width="145" height="72" rx="9"></rect>
+            <text x="1162" y="42" text-anchor="middle">
+                <tspan x="1162">Category</tspan>
+                <tspan x="1162" dy="20">translations</tspan>
+            </text>
+        </g>
+        <g class="relationship-node">
+            <rect x="910" y="112" width="155" height="76" rx="9"></rect>
+            <text x="987" y="144" text-anchor="middle">
+                <tspan x="987">Sellers</tspan>
+                <tspan x="987" dy="20" class="node-field">seller_id</tspan>
+            </text>
+        </g>
+        <g class="relationship-node">
+            <rect x="460" y="220" width="150" height="72" rx="9"></rect>
+            <text x="535" y="250" text-anchor="middle">
+                <tspan x="535">Payments</tspan>
+                <tspan x="535" dy="20" class="node-field">order_id</tspan>
+            </text>
+        </g>
+        <g class="relationship-node">
+            <rect x="660" y="220" width="165" height="72" rx="9"></rect>
+            <text x="742" y="250" text-anchor="middle">
+                <tspan x="742">Reviews</tspan>
+                <tspan x="742" dy="20" class="node-field">order_id</tspan>
+            </text>
+        </g>
+        <g class="relationship-node">
+            <rect x="910" y="255" width="155" height="72" rx="9"></rect>
+            <text x="987" y="285" text-anchor="middle">
+                <tspan x="987">Geolocation</tspan>
+                <tspan x="987" dy="20" class="node-field">ZIP prefix lookup</tspan>
+            </text>
+        </g>
+    </svg>"""
+
+
+def _relationship_coverage_rows(datasets, geolocation_zip_prefixes=None):
+    '''Calculates match coverage for important dataset relationships.
+
+    Args:
+        datasets: Mapping of table names to their DataFrames.
+        geolocation_zip_prefixes: Optional set of ZIP prefixes available in the geolocation lookup.
+
+    Returns:
+        A list of relationship labels, matched counts, and denominator counts.
+    '''
+    coverage_rows = []
+
+    # Measure orders linked to a known customer record.
+    fields = [("customers", "customer_id"), ("orders", "customer_id")]
+    if not _missing_relationship_columns(datasets, fields):
+        customer_ids = datasets["customers"]["customer_id"].dropna()
+        orders = datasets["orders"]
+        coverage_rows.append(
+            (
+                "Orders with a customer record",
+                int(orders["customer_id"].isin(customer_ids).sum()),
+                len(orders),
+            )
+        )
+
+    # Measure order items linked to known products and sellers.
+    fields = [
+        ("items", "product_id"),
+        ("items", "seller_id"),
+        ("products", "product_id"),
+        ("sellers", "seller_id"),
+    ]
+    if not _missing_relationship_columns(datasets, fields):
+        items = datasets["items"]
+        coverage_rows.extend(
+            [
+                (
+                    "Item rows linked to products",
+                    int(items["product_id"].isin(datasets["products"]["product_id"].dropna()).sum()),
+                    len(items),
+                ),
+                (
+                    "Item rows linked to sellers",
+                    int(items["seller_id"].isin(datasets["sellers"]["seller_id"].dropna()).sum()),
+                    len(items),
+                ),
+            ]
+        )
+
+    # Measure populated product categories with an English translation.
+    fields = [
+        ("products", "product_category_name"),
+        ("category_translation", "product_category_name"),
+    ]
+    if not _missing_relationship_columns(datasets, fields):
+        categories = datasets["products"]["product_category_name"]
+        populated_categories = categories.notna()
+        translations = datasets["category_translation"]["product_category_name"].dropna()
+        coverage_rows.append(
+            (
+                "Populated product categories translated",
+                int((populated_categories & categories.isin(translations)).sum()),
+                int(populated_categories.sum()),
+            )
+        )
+
+    # Measure payment records linked to a known order.
+    fields = [("orders", "order_id"), ("payments", "order_id")]
+    if not _missing_relationship_columns(datasets, fields):
+        order_ids = datasets["orders"]["order_id"].dropna()
+        payments = datasets["payments"]
+        coverage_rows.append(
+            (
+                "Payment rows linked to orders",
+                int(payments["order_id"].isin(order_ids).sum()),
+                len(payments),
+            )
+        )
+
+    # Measure delivered orders associated with one or more review rows.
+    fields = [
+        ("orders", "order_id"),
+        ("orders", "order_status"),
+        ("reviews", "order_id"),
+    ]
+    if not _missing_relationship_columns(datasets, fields):
+        orders = datasets["orders"]
+        delivered_orders = orders.loc[
+            orders["order_status"].astype("string").str.casefold().eq("delivered"),
+            "order_id",
+        ].dropna().drop_duplicates()
+        review_order_ids = datasets["reviews"]["order_id"].dropna()
+        coverage_rows.append(
+            (
+                "Delivered orders with reviews",
+                int(delivered_orders.isin(review_order_ids).sum()),
+                len(delivered_orders),
+            )
+        )
+
+    # Measure customer and seller ZIP-prefix matches to geolocation.
+    fields = [
+        ("customers", "customer_zip_code_prefix"),
+        ("sellers", "seller_zip_code_prefix"),
+    ]
+    if geolocation_zip_prefixes is not None and not _missing_relationship_columns(datasets, fields):
+        coverage_rows.extend(
+            [
+                (
+                    "Customer ZIP prefixes in geolocation",
+                    int(datasets["customers"]["customer_zip_code_prefix"].isin(geolocation_zip_prefixes).sum()),
+                    len(datasets["customers"]),
+                ),
+                (
+                    "Seller ZIP prefixes in geolocation",
+                    int(datasets["sellers"]["seller_zip_code_prefix"].isin(geolocation_zip_prefixes).sum()),
+                    len(datasets["sellers"]),
+                ),
+            ]
+        )
+    return coverage_rows
+
+
+def _render_relationship_coverage(datasets, geolocation_zip_prefixes=None):
+    '''Renders relationship match coverage as accessible progress bars.
+
+    Args:
+        datasets: Mapping of table names to their DataFrames.
+        geolocation_zip_prefixes: Optional set of ZIP prefixes available in the geolocation lookup.
+
+    Returns:
+        HTML markup for the relationship coverage bars.
+    '''
+    rows = _relationship_coverage_rows(datasets, geolocation_zip_prefixes)
+    sections = [
+        "<h3>Relationship match coverage</h3>",
+        '<p class="muted">Each bar shows matched records out of the relationship-specific total.</p>',
+        '<div class="coverage-list">',
+    ]
+    for label, matched, total in rows:
+        percentage = matched / total * 100 if total else 0
+        progress_maximum = total if total else 1
+        aria_label = f"{label}: {matched:,} of {total:,} records"
+        sections.append(
+            '<div class="coverage-row">'
+            f'<span class="coverage-label">{html.escape(label)}</span>'
+            f'<progress value="{matched}" max="{progress_maximum}" '
+            f'aria-label="{html.escape(aria_label)}"></progress>'
+            f'<span class="coverage-value">{matched:,} / {total:,} ({percentage:.2f}%)</span>'
+            '</div>'
+        )
+    sections.append("</div>")
+    return "".join(sections)
+
+
+def _render_relationship_report(datasets, geolocation_zip_prefixes=None):
+    '''Renders the dataset relationship overview as an HTML table.
+
+    Args:
+        datasets: Mapping of table names to their DataFrames.
+        geolocation_zip_prefixes: Optional set of ZIP prefixes available in the geolocation lookup.
+
+    Returns:
+        HTML markup for the relationship overview.
+    '''
+    return "".join(
+        [
+            "<h2>Dataset Relationships</h2>",
+            '<p class="muted">These summaries show how records connect across the loaded tables and the geolocation lookup.</p>',
+            '<div class="diagram-scroll">',
+            _relationship_diagram_svg(),
+            "</div>",
+            _render_relationship_coverage(datasets, geolocation_zip_prefixes),
+            _html_table(
+                ["Relationship", "How records connect", "Observed in this dataset"],
+                _relationship_rows(datasets, geolocation_zip_prefixes),
+            ),
+        ]
+    )
+
+
+def _render_html_report(report, datasets, geolocation_zip_prefixes=None):
     '''Renders the quality report as a complete, browser-viewable HTML document.
 
     Args:
         report: Quality report dictionary produced by build_cleaning_report.
+        datasets: Mapping of table names to the DataFrames used for the report.
+        geolocation_zip_prefixes: Optional set of ZIP prefixes from the geolocation lookup.
 
     Returns:
         A complete HTML document as a string.
     '''
-    # Start the document with metadata, a mobile-friendly layout, and styling.
+    # Start the document with tabs, a mobile-friendly layout, and styling.
     summary = report["summary"]
     sections = [
         "<!doctype html>",
@@ -626,7 +1210,7 @@ def _render_html_report(report):
         "<head>",
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
-        "<title>Data Cleaning Report</title>",
+        "<title>Olist Customer Experience Report</title>",
         """<style>
             :root { color-scheme: light; font-family: Arial, sans-serif; color: #1f2937; }
             body { margin: 0; background: #f3f4f6; }
@@ -635,6 +1219,10 @@ def _render_html_report(report):
             h1 { margin-bottom: 8px; }
             h2 { margin-top: 32px; border-bottom: 1px solid #d1d5db; padding-bottom: 8px; }
             .meta, .muted { color: #6b7280; overflow-wrap: anywhere; }
+            .tab-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; border-bottom: 1px solid #d1d5db; }
+            .tab-button { border: 1px solid #d1d5db; border-bottom: 0; border-radius: 6px 6px 0 0; padding: 10px 16px; background: #e5e7eb; color: #374151; cursor: pointer; font-size: 1rem; }
+            .tab-button.active { background: white; color: #111827; font-weight: bold; }
+            .tab-panel[hidden] { display: none; }
             .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 22px 0; }
             .card, section { background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; }
             .card strong { display: block; font-size: 1.5rem; margin-top: 6px; }
@@ -648,13 +1236,43 @@ def _render_html_report(report):
             .table-scroll { overflow-x: auto; margin-top: 12px; }
             .sample-block table { min-width: 900px; table-layout: fixed; }
             .sample-block td { max-width: 320px; overflow-wrap: anywhere; }
+            .diagram-scroll { overflow-x: auto; margin: 18px 0; padding: 12px; background: white; border: 1px solid #e5e7eb; border-radius: 8px; }
+            .relationship-diagram { display: block; width: 100%; min-width: 1050px; height: auto; }
+            .relationship-node rect { fill: #eff6ff; stroke: #2563eb; stroke-width: 2; }
+            .relationship-node text { fill: #111827; font-size: 16px; font-weight: 600; }
+            .relationship-node .node-field { fill: #4b5563; font-size: 12px; font-weight: normal; }
+            .relationship-edge { fill: none; stroke: #64748b; stroke-width: 2; }
+            .geo-edge { stroke-dasharray: 6 4; }
+            .arrow-head { fill: #64748b; }
+            .edge-label { fill: #4b5563; font-size: 12px; text-anchor: middle; }
+            .coverage-list { display: grid; gap: 12px; margin-bottom: 18px; }
+            .coverage-row { display: grid; grid-template-columns: minmax(180px, 250px) minmax(100px, 1fr) minmax(200px, auto); gap: 12px; align-items: center; }
+            .coverage-label { font-size: 0.9rem; }
+            .coverage-row progress { width: 100%; height: 14px; accent-color: #2563eb; }
+            .coverage-value { font-size: 0.85rem; text-align: right; white-space: nowrap; }
             .error { color: #991b1b; font-weight: bold; }
             .warning { color: #92400e; font-weight: bold; }
+            @media (max-width: 760px) { .coverage-row { grid-template-columns: 1fr; } .coverage-value { text-align: left; } }
             @media (max-width: 600px) { main { padding: 18px 10px; } section { padding: 10px; } }
         </style>""",
         "</head>",
         "<body><main>",
-        "<h1>Data Cleaning Report</h1>",
+        "<h1>Olist Customer Experience Report</h1>",
+        '<div class="tab-list" role="tablist" aria-label="Report sections">',
+        '<button id="relationships-tab" class="tab-button active" type="button" role="tab" '
+        'aria-selected="true" aria-controls="relationships-panel" '
+        'onclick="showReportTab(\'relationships-panel\', this)">Dataset Relationships</button>',
+        '<button id="quality-tab" class="tab-button" type="button" role="tab" '
+        'aria-selected="false" aria-controls="quality-panel" '
+        'onclick="showReportTab(\'quality-panel\', this)">Data Quality Report</button>',
+        "</div>",
+        '<section id="relationships-panel" class="tab-panel" role="tabpanel" '
+        'aria-labelledby="relationships-tab">',
+        _render_relationship_report(datasets, geolocation_zip_prefixes),
+        "</section>",
+        '<section id="quality-panel" class="tab-panel" role="tabpanel" '
+        'aria-labelledby="quality-tab" hidden>',
+        "<h2>Data Quality Report</h2>",
         f'<p class="meta">Generated (UTC): {html.escape(str(report["generated_at_utc"]))}</p>',
         f'<p class="meta">Source: {html.escape(str(report["source_directory"]))}</p>',
         '<div class="summary">',
@@ -784,8 +1402,28 @@ def _render_html_report(report):
             sections.append(_html_table(["Column", "Minimum", "Maximum", "Invalid"], date_rows))
         sections.append("</section>")
 
-    # Close the document and return the complete HTML string.
-    sections.extend(["</main></body>", "</html>"])
+    # Close the report panel and add tab behavior for the two report views.
+    sections.extend(
+        [
+            "</section>",
+            """<script>
+                function showReportTab(panelId, button) {
+                    document.querySelectorAll('.tab-panel').forEach(function(panel) {
+                        panel.hidden = true;
+                    });
+                    document.querySelectorAll('.tab-button').forEach(function(tab) {
+                        tab.classList.remove('active');
+                        tab.setAttribute('aria-selected', 'false');
+                    });
+                    document.getElementById(panelId).hidden = false;
+                    button.classList.add('active');
+                    button.setAttribute('aria-selected', 'true');
+                }
+            </script>""",
+            "</main></body>",
+            "</html>",
+        ]
+    )
     return "\n".join(sections)
 
 
@@ -912,29 +1550,80 @@ def _write_original_finding_rows_csv(report, datasets, csv_path, check):
     )
 
 
-def write_cleaning_report(report, output_dir, datasets):
-    '''Writes the completed report as CSV, JSON, readable text, and browser-viewable HTML.
+def _write_relationship_csvs(datasets, geolocation_zip_prefixes, output_dir):
+    '''Writes relationship summaries and match coverage to separate CSV files.
+
+    Args:
+        datasets: Mapping of table names to the source DataFrames.
+        geolocation_zip_prefixes: Optional set of ZIP prefixes from the geolocation lookup.
+        output_dir: Directory where the relationship CSV files will be written.
+
+    Returns:
+        A tuple containing the relationship summary and coverage CSV paths.
+    '''
+    relationships_path = output_dir / "data_relationships.csv"
+    coverage_path = output_dir / "relationship_match_coverage.csv"
+
+    with relationships_path.open("w", encoding="utf-8-sig", newline="") as output_file:
+        writer = csv.writer(output_file)
+        writer.writerow(["relationship", "how_records_connect", "observed_in_dataset"])
+        writer.writerows(_relationship_rows(datasets, geolocation_zip_prefixes))
+
+    with coverage_path.open("w", encoding="utf-8-sig", newline="") as output_file:
+        writer = csv.writer(output_file)
+        writer.writerow(
+            [
+                "relationship",
+                "matched_records",
+                "total_records",
+                "coverage_percentage",
+            ]
+        )
+        for label, matched, total in _relationship_coverage_rows(
+            datasets,
+            geolocation_zip_prefixes,
+        ):
+            percentage = round(matched / total * 100, 2) if total else 0
+            writer.writerow([label, matched, total, percentage])
+
+    return relationships_path, coverage_path
+
+
+def write_cleaning_report(report, output_dir, datasets, geolocation_zip_prefixes=None):
+    '''Writes project-wide HTML and organized relationship and quality report outputs.
 
     Args:
         report: Quality report dictionary produced by build_cleaning_report.
-        output_dir: Directory where the report files will be written.
+        output_dir: Root reports directory.
         datasets: Mapping of table names to the source DataFrames.
+        geolocation_zip_prefixes: Optional set of ZIP prefixes for the relationship overview.
 
     Returns:
-        A tuple containing JSON, text, HTML, combined CSV, and check-specific CSV paths.
+        A tuple containing JSON, text, HTML, quality CSV, check-specific CSV, and
+        relationship CSV paths.
     '''
-    # Create the output folder and define all report file paths.
-    output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    json_path = output_dir / "data_cleaning_report.json"
-    text_path = output_dir / "data_cleaning_report.txt"
-    html_path = output_dir / "data_cleaning_report.html"
-    csv_path = output_dir / "data_quality_findings.csv"
+    # Keep the combined report at the root and organize its data exports by topic.
+    reports_dir = Path(output_dir)
+    project_reports_dir = reports_dir / "data_relationships_and_quality"
+    relationships_dir = project_reports_dir / "data_relationships"
+    quality_dir = project_reports_dir / "data_quality"
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    relationships_dir.mkdir(parents=True, exist_ok=True)
+    quality_dir.mkdir(parents=True, exist_ok=True)
+    json_path = quality_dir / "data_relationship_and_quality.json"
+    text_path = quality_dir / "data_relationship_and_quality.txt"
+    html_path = reports_dir / "olist_customer_experience_report.html"
+    csv_path = quality_dir / "data_quality_findings.csv"
     check_csv_paths = {
-        "duplicate_primary_key": output_dir / "duplicate_primary_key.csv",
-        "unmatched_foreign_key": output_dir / "unmatched_foreign_key.csv",
-        "timestamp_order_violation": output_dir / "timestamp_order_violation.csv",
+        "duplicate_primary_key": quality_dir / "duplicate_primary_key.csv",
+        "unmatched_foreign_key": quality_dir / "unmatched_foreign_key.csv",
+        "timestamp_order_violation": quality_dir / "timestamp_order_violation.csv",
     }
+    relationship_csv_paths = _write_relationship_csvs(
+        datasets,
+        geolocation_zip_prefixes,
+        relationships_dir,
+    )
 
     # Save the structured report without internal row positions used by the CSV export.
     json_report = {
@@ -953,7 +1642,7 @@ def write_cleaning_report(report, output_dir, datasets):
 
     # Build the readable text summary and append per-dataset details.
     lines = [
-        "DATA CLEANING REPORT",
+        "DATA RELATIONSHIP AND QUALITY REPORT",
         f"Generated (UTC): {report['generated_at_utc']}",
         f"Source directory: {report['source_directory']}",
         f"Datasets: {report['summary']['dataset_count']}",
@@ -1017,8 +1706,18 @@ def write_cleaning_report(report, output_dir, datasets):
 
     # Write text, HTML, and CSV outputs, then return every generated path.
     text_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    html_path.write_text(_render_html_report(report), encoding="utf-8")
+    html_path.write_text(
+        _render_html_report(report, datasets, geolocation_zip_prefixes),
+        encoding="utf-8",
+    )
     for check, check_csv_path in check_csv_paths.items():
         _write_original_finding_rows_csv(report, datasets, check_csv_path, check)
     _write_findings_csv(report, datasets, csv_path)
-    return json_path, text_path, html_path, csv_path, *check_csv_paths.values()
+    return (
+        json_path,
+        text_path,
+        html_path,
+        csv_path,
+        *check_csv_paths.values(),
+        *relationship_csv_paths,
+    )

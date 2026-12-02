@@ -1,0 +1,9 @@
+﻿relationship,matched_records,total_records,coverage_percentage
+Orders with a customer record,99441,99441,100.0
+Item rows linked to products,112650,112650,100.0
+Item rows linked to sellers,112650,112650,100.0
+Populated product categories translated,32328,32341,99.96
+Payment rows linked to orders,103886,103886,100.0
+Delivered orders with reviews,95832,96478,99.33
+Customer ZIP prefixes in geolocation,99163,99441,99.72
+Seller ZIP prefixes in geolocation,3088,3095,99.77

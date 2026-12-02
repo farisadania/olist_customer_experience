@@ -17,6 +17,8 @@ The pipeline downloads the dataset `olistbr/brazilian-ecommerce` through KaggleH
 | `sellers` | `olist_sellers_dataset.csv` |
 | `category_translation` | `product_category_name_translation.csv` |
 
+The `geolocation` table is used separately for ZIP-prefix coverage in the relationship overview. Only its ZIP-prefix column is read; the full, large lookup is not included in the eight-table quality profile.
+
 ## Run the pipeline
 
 From the repository root, create and activate a virtual environment, install the listed dependencies, and run the processing script:
@@ -32,19 +34,24 @@ The script downloads the dataset if it is not already available in the KaggleHub
 
 ## Reports and investigation files
 
-Generated files are written to `reports\`:
+The combined, project-wide HTML report is written to `reports\olist_customer_experience_report.html`. Its tabs currently contain dataset relationships and data quality; later project stages can add their outputs as additional tabs.
 
-| File | Contents |
+Supporting exports are organized under `reports\data_relationships_and_quality\`:
+
+| Path | Contents |
 | --- | --- |
-| `data_cleaning_report.html` | Browser-viewable summary, findings, and expandable example rows |
-| `data_cleaning_report.txt` | Readable text report |
-| `data_cleaning_report.json` | Structured report data |
-| `data_quality_findings.csv` | Combined findings export with finding details and affected-record fields |
-| `duplicate_primary_key.csv` | Original affected rows from the table with duplicate primary keys |
-| `unmatched_foreign_key.csv` | Original affected rows with unmatched foreign-key values |
-| `timestamp_order_violation.csv` | Original affected order rows with timestamp-order violations |
+| `data_relationships\data_relationships.csv` | Relationship descriptions and observed dataset summaries |
+| `data_relationships\relationship_match_coverage.csv` | Matched and total records, with coverage percentage, for each relationship |
+| `data_quality\data_relationship_and_quality.txt` | Readable quality report |
+| `data_quality\data_relationship_and_quality.json` | Structured quality report data |
+| `data_quality\data_quality_findings.csv` | Combined findings export with finding details and affected-record fields |
+| `data_quality\duplicate_primary_key.csv` | Original affected rows from the table with duplicate primary keys |
+| `data_quality\unmatched_foreign_key.csv` | Original affected rows with unmatched foreign-key values |
+| `data_quality\timestamp_order_violation.csv` | Original affected order rows with timestamp-order violations |
 
-The three finding-specific CSVs contain only the original source-table columns. They are sorted by the table's primary key: `review_id`, `product_id`, or `order_id`, respectively. The timestamp file combines the affected rows from both timestamp checks without duplicating an order that violates both.
+The relationship CSVs export the relationship summaries and coverage metrics shown in the HTML report; they do not contain joined source records. The three finding-specific quality CSVs contain only the original source-table columns. They are sorted by the table's primary key: `review_id`, `product_id`, or `order_id`, respectively. The timestamp file combines the affected rows from both timestamp checks without duplicating an order that violates both.
+
+The HTML report's first tab maps the main dataset relationships and shows match-coverage bars, followed by summaries of repeat customers, order items, product-category translations, seller activity, payment behavior, review scores by order status, and customer/seller ZIP-prefix coverage. The second tab contains the existing quality findings, examples, and dataset profiles.
 
 ## Current findings
 
@@ -63,7 +70,17 @@ The 1,603 affected review rows contain 789 repeated `review_id` values. In the l
 
 This finding is useful for distinguishing repeated identifiers from redundant records and for tracing each review to its associated order. The `(review_id, order_id)` pair is unique in the loaded dataset. Reviews are associated with orders, and an order can contain multiple `order_item_id` rows; consequently, joining reviews to order items can repeat review details once per item. That join behavior is separate from the repeated IDs already present in the reviews table. Product IDs and categories from the associated orders provide additional context for investigating the repeated IDs, but do not by themselves establish why the IDs were reused.
 
-The findings are diagnostic: the pipeline reports and exports affected rows but does not remove them. Review the records and choose documented cleaning rules before creating a cleaned dataset.
+### What the unmatched product categories show
+
+Thirteen product rows have a non-null `product_category_name` with no matching entry in `category_translation.product_category_name`. The example value in the report is `pc_gamer`. Because the reference table contains English translations, an unmatched value can indicate an untranslated category rather than an invalid product. The product IDs and original category values remain available.
+
+This finding matters for analyses grouped by translated English category: an inner join to the translation table can omit these products, while a left join can leave their translated category blank. Product-level analyses that do not depend on the English translation are not affected by this category lookup mismatch.
+
+### What the timestamp violations show
+
+The report finds 1,359 orders where `order_approved_at` is later than `order_delivered_carrier_date`, and 23 orders where `order_delivered_carrier_date` is later than `order_delivered_customer_date`. Together, these findings appear in 1,382 affected order rows in `timestamp_order_violation.csv`. The timestamps conflict with the expected event sequence, but the finding alone does not establish which timestamp is incorrect.
+
+The affected rows are relevant to calculations of the corresponding elapsed times: approval-to-carrier for the first finding, and carrier-to-customer for the second. They may also affect analyses that require a valid event sequence. Order counts or product-level analyses that do not use these timestamp relationships are not directly affected by these findings. The pipeline preserves the original rows and timestamps without correcting or removing them.
 
 ## Project status and next steps
 

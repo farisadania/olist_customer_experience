@@ -3,7 +3,8 @@
 Inputs:
     KaggleHub's Olist dataset and its CSV files.
 Outputs:
-    A processing log, JSON, text, HTML, and CSV quality reports, and DataFrames registered with DuckDB.
+    A processing log, project-wide HTML report, organized relationship and quality exports,
+    and DataFrames registered with DuckDB.
 '''
 
 import kagglehub
@@ -66,14 +67,26 @@ for filename, variablename in dataset_to_name_dict.items():
     if dataset.empty:
         logging.warning(f"Dataset file {filename} is empty.")
 
+# Load only ZIP prefixes from the large geolocation lookup for the relationship overview.
+geolocation_path = dataset_dir / "olist_geolocation_dataset.csv"
+if not geolocation_path.is_file():
+    raise FileNotFoundError(f"Dataset file not found: {geolocation_path}")
+geolocation_zip_prefixes = set(
+    pd.read_csv(
+        geolocation_path,
+        usecols=["geolocation_zip_code_prefix"],
+    )["geolocation_zip_code_prefix"].dropna()
+)
+
 # Generate quality reports before modifying dates or registering the tables.
 report = build_cleaning_report(all_datasets, dataset_dir, dataset_filenames)
 report_paths = write_cleaning_report(
     report,
     Path(__file__).resolve().parent.parent / "reports",
     all_datasets,
+    geolocation_zip_prefixes,
 )
-logging.info(f"Data cleaning reports written to {', '.join(str(report_path) for report_path in report_paths)}")
+logging.info(f"Data quality reports written to {', '.join(str(report_path) for report_path in report_paths)}")
 logging.info(
     f"Quality checks found {report['summary']['issues_by_severity']['error']} errors "
     f"and {report['summary']['issues_by_severity']['warning']} warnings."

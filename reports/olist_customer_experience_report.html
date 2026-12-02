@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Data Cleaning Report</title>
+<title>Olist Customer Experience Report</title>
 <style>
             :root { color-scheme: light; font-family: Arial, sans-serif; color: #1f2937; }
             body { margin: 0; background: #f3f4f6; }
@@ -12,6 +12,10 @@
             h1 { margin-bottom: 8px; }
             h2 { margin-top: 32px; border-bottom: 1px solid #d1d5db; padding-bottom: 8px; }
             .meta, .muted { color: #6b7280; overflow-wrap: anywhere; }
+            .tab-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; border-bottom: 1px solid #d1d5db; }
+            .tab-button { border: 1px solid #d1d5db; border-bottom: 0; border-radius: 6px 6px 0 0; padding: 10px 16px; background: #e5e7eb; color: #374151; cursor: pointer; font-size: 1rem; }
+            .tab-button.active { background: white; color: #111827; font-weight: bold; }
+            .tab-panel[hidden] { display: none; }
             .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 22px 0; }
             .card, section { background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; }
             .card strong { display: block; font-size: 1.5rem; margin-top: 6px; }
@@ -25,14 +29,143 @@
             .table-scroll { overflow-x: auto; margin-top: 12px; }
             .sample-block table { min-width: 900px; table-layout: fixed; }
             .sample-block td { max-width: 320px; overflow-wrap: anywhere; }
+            .diagram-scroll { overflow-x: auto; margin: 18px 0; padding: 12px; background: white; border: 1px solid #e5e7eb; border-radius: 8px; }
+            .relationship-diagram { display: block; width: 100%; min-width: 1050px; height: auto; }
+            .relationship-node rect { fill: #eff6ff; stroke: #2563eb; stroke-width: 2; }
+            .relationship-node text { fill: #111827; font-size: 16px; font-weight: 600; }
+            .relationship-node .node-field { fill: #4b5563; font-size: 12px; font-weight: normal; }
+            .relationship-edge { fill: none; stroke: #64748b; stroke-width: 2; }
+            .geo-edge { stroke-dasharray: 6 4; }
+            .arrow-head { fill: #64748b; }
+            .edge-label { fill: #4b5563; font-size: 12px; text-anchor: middle; }
+            .coverage-list { display: grid; gap: 12px; margin-bottom: 18px; }
+            .coverage-row { display: grid; grid-template-columns: minmax(180px, 250px) minmax(100px, 1fr) minmax(200px, auto); gap: 12px; align-items: center; }
+            .coverage-label { font-size: 0.9rem; }
+            .coverage-row progress { width: 100%; height: 14px; accent-color: #2563eb; }
+            .coverage-value { font-size: 0.85rem; text-align: right; white-space: nowrap; }
             .error { color: #991b1b; font-weight: bold; }
             .warning { color: #92400e; font-weight: bold; }
+            @media (max-width: 760px) { .coverage-row { grid-template-columns: 1fr; } .coverage-value { text-align: left; } }
             @media (max-width: 600px) { main { padding: 18px 10px; } section { padding: 10px; } }
         </style>
 </head>
 <body><main>
-<h1>Data Cleaning Report</h1>
-<p class="meta">Generated (UTC): 2026-12-02T15:20:18.759785+00:00</p>
+<h1>Olist Customer Experience Report</h1>
+<div class="tab-list" role="tablist" aria-label="Report sections">
+<button id="relationships-tab" class="tab-button active" type="button" role="tab" aria-selected="true" aria-controls="relationships-panel" onclick="showReportTab('relationships-panel', this)">Dataset Relationships</button>
+<button id="quality-tab" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="quality-panel" onclick="showReportTab('quality-panel', this)">Data Quality Report</button>
+</div>
+<section id="relationships-panel" class="tab-panel" role="tabpanel" aria-labelledby="relationships-tab">
+<h2>Dataset Relationships</h2><p class="muted">These summaries show how records connect across the loaded tables and the geolocation lookup.</p><div class="diagram-scroll"><svg class="relationship-diagram" viewBox="0 0 1250 420" role="img"
+        aria-labelledby="relationship-diagram-title relationship-diagram-description">
+        <title id="relationship-diagram-title">Olist dataset relationship map</title>
+        <desc id="relationship-diagram-description">
+            Customer identities connect to customer records and orders. Orders connect to
+            items, payments, and reviews. Items connect to products and sellers. Products
+            connect to category translations. Customer and seller ZIP prefixes connect to
+            the geolocation lookup.
+        </desc>
+        <defs>
+            <marker id="relationship-arrow" markerWidth="10" markerHeight="8"
+                refX="9" refY="4" orient="auto">
+                <path d="M0,0 L10,4 L0,8 z" class="arrow-head"></path>
+            </marker>
+        </defs>
+        <path d="M200 86 H245" class="relationship-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="222" y="75" class="edge-label">identity</text>
+        <path d="M415 86 H460" class="relationship-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="438" y="75" class="edge-label">customer_id</text>
+        <path d="M610 86 H660" class="relationship-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="635" y="75" class="edge-label">order_id</text>
+        <path d="M825 76 C865 76 870 48 910 48" class="relationship-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="858" y="48" class="edge-label">product_id</text>
+        <path d="M825 100 C865 100 870 148 910 148" class="relationship-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="858" y="132" class="edge-label">seller_id</text>
+        <path d="M1065 48 H1090" class="relationship-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="1077" y="38" class="edge-label">category</text>
+        <path d="M535 122 V220" class="relationship-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="543" y="178" class="edge-label">order_id</text>
+        <path d="M610 110 C635 145 670 195 715 220" class="relationship-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="646" y="175" class="edge-label">order_id</text>
+        <path d="M330 122 V350 H987 V327" class="relationship-edge geo-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="650" y="342" class="edge-label">ZIP prefix</text>
+        <path d="M988 188 V255" class="relationship-edge geo-edge" marker-end="url(#relationship-arrow)"></path>
+        <text x="996" y="225" class="edge-label">ZIP prefix</text>
+        <g class="relationship-node">
+            <rect x="30" y="50" width="170" height="72" rx="9"></rect>
+            <text x="115" y="80" text-anchor="middle">
+                <tspan x="115">Customer identities</tspan>
+                <tspan x="115" dy="20" class="node-field">customer_unique_id</tspan>
+            </text>
+        </g>
+        <g class="relationship-node">
+            <rect x="245" y="50" width="170" height="72" rx="9"></rect>
+            <text x="330" y="80" text-anchor="middle">
+                <tspan x="330">Customer records</tspan>
+                <tspan x="330" dy="20" class="node-field">customer_id</tspan>
+            </text>
+        </g>
+        <g class="relationship-node">
+            <rect x="460" y="50" width="150" height="72" rx="9"></rect>
+            <text x="535" y="80" text-anchor="middle">
+                <tspan x="535">Orders</tspan>
+                <tspan x="535" dy="20" class="node-field">order_id</tspan>
+            </text>
+        </g>
+        <g class="relationship-node">
+            <rect x="660" y="50" width="165" height="72" rx="9"></rect>
+            <text x="742" y="80" text-anchor="middle">
+                <tspan x="742">Order items</tspan>
+                <tspan x="742" dy="20" class="node-field">order_item_id</tspan>
+            </text>
+        </g>
+        <g class="relationship-node">
+            <rect x="910" y="12" width="155" height="72" rx="9"></rect>
+            <text x="987" y="42" text-anchor="middle">
+                <tspan x="987">Products</tspan>
+                <tspan x="987" dy="20" class="node-field">product_id</tspan>
+            </text>
+        </g>
+        <g class="relationship-node">
+            <rect x="1090" y="12" width="145" height="72" rx="9"></rect>
+            <text x="1162" y="42" text-anchor="middle">
+                <tspan x="1162">Category</tspan>
+                <tspan x="1162" dy="20">translations</tspan>
+            </text>
+        </g>
+        <g class="relationship-node">
+            <rect x="910" y="112" width="155" height="76" rx="9"></rect>
+            <text x="987" y="144" text-anchor="middle">
+                <tspan x="987">Sellers</tspan>
+                <tspan x="987" dy="20" class="node-field">seller_id</tspan>
+            </text>
+        </g>
+        <g class="relationship-node">
+            <rect x="460" y="220" width="150" height="72" rx="9"></rect>
+            <text x="535" y="250" text-anchor="middle">
+                <tspan x="535">Payments</tspan>
+                <tspan x="535" dy="20" class="node-field">order_id</tspan>
+            </text>
+        </g>
+        <g class="relationship-node">
+            <rect x="660" y="220" width="165" height="72" rx="9"></rect>
+            <text x="742" y="250" text-anchor="middle">
+                <tspan x="742">Reviews</tspan>
+                <tspan x="742" dy="20" class="node-field">order_id</tspan>
+            </text>
+        </g>
+        <g class="relationship-node">
+            <rect x="910" y="255" width="155" height="72" rx="9"></rect>
+            <text x="987" y="285" text-anchor="middle">
+                <tspan x="987">Geolocation</tspan>
+                <tspan x="987" dy="20" class="node-field">ZIP prefix lookup</tspan>
+            </text>
+        </g>
+    </svg></div><h3>Relationship match coverage</h3><p class="muted">Each bar shows matched records out of the relationship-specific total.</p><div class="coverage-list"><div class="coverage-row"><span class="coverage-label">Orders with a customer record</span><progress value="99441" max="99441" aria-label="Orders with a customer record: 99,441 of 99,441 records"></progress><span class="coverage-value">99,441 / 99,441 (100.00%)</span></div><div class="coverage-row"><span class="coverage-label">Item rows linked to products</span><progress value="112650" max="112650" aria-label="Item rows linked to products: 112,650 of 112,650 records"></progress><span class="coverage-value">112,650 / 112,650 (100.00%)</span></div><div class="coverage-row"><span class="coverage-label">Item rows linked to sellers</span><progress value="112650" max="112650" aria-label="Item rows linked to sellers: 112,650 of 112,650 records"></progress><span class="coverage-value">112,650 / 112,650 (100.00%)</span></div><div class="coverage-row"><span class="coverage-label">Populated product categories translated</span><progress value="32328" max="32341" aria-label="Populated product categories translated: 32,328 of 32,341 records"></progress><span class="coverage-value">32,328 / 32,341 (99.96%)</span></div><div class="coverage-row"><span class="coverage-label">Payment rows linked to orders</span><progress value="103886" max="103886" aria-label="Payment rows linked to orders: 103,886 of 103,886 records"></progress><span class="coverage-value">103,886 / 103,886 (100.00%)</span></div><div class="coverage-row"><span class="coverage-label">Delivered orders with reviews</span><progress value="95832" max="96478" aria-label="Delivered orders with reviews: 95,832 of 96,478 records"></progress><span class="coverage-value">95,832 / 96,478 (99.33%)</span></div><div class="coverage-row"><span class="coverage-label">Customer ZIP prefixes in geolocation</span><progress value="99163" max="99441" aria-label="Customer ZIP prefixes in geolocation: 99,163 of 99,441 records"></progress><span class="coverage-value">99,163 / 99,441 (99.72%)</span></div><div class="coverage-row"><span class="coverage-label">Seller ZIP prefixes in geolocation</span><progress value="3088" max="3095" aria-label="Seller ZIP prefixes in geolocation: 3,088 of 3,095 records"></progress><span class="coverage-value">3,088 / 3,095 (99.77%)</span></div></div><table><thead><tr><th>Relationship</th><th>How records connect</th><th>Observed in this dataset</th></tr></thead><tbody><tr><td>Customer → order</td><td>An order references a customer record; a customer may place multiple orders.</td><td>99,441 orders link to 99,441 customer records; 2,997 unique customers have multiple orders.</td></tr><tr><td>Order → items</td><td>An order may contain several item rows.</td><td>112,650 item rows link to 98,666 orders; 9,803 orders have multiple items (maximum 21 items per order).</td></tr><tr><td>Item → product and seller</td><td>Each item is associated with a product and a seller.</td><td>112,650 of 112,650 item rows reference a listed product; 112,650 reference a listed seller.</td></tr><tr><td>Product → category translation</td><td>A product category can map to an English category description.</td><td>32,951 of 32,951 catalog products appear in order items; 32,328 products have translated categories, 13 have an untranslated category, and 610 have no category value.</td></tr><tr><td>Seller → order items</td><td>Seller activity can be examined through the items they fulfill.</td><td>3,095 of 3,095 listed sellers appear in order items; the most active seller is associated with 2,033 item rows.</td></tr><tr><td>Order → payments</td><td>An order may have several payment records, with type and installment details.</td><td>103,886 payment rows link to 99,440 orders; 2,961 orders have multiple payment records. Common types: credit_card (76,795), boleto (19,784), voucher (5,775); average installments: 2.85.</td></tr><tr><td>Order status → reviews</td><td>Review scores can be compared with order status and delivery dates.</td><td>96,478 delivered orders; 95,832 have reviews; 525 have multiple review records. Average recorded score: delivered 4.16, other statuses 1.75.</td></tr><tr><td>Customer/seller → geolocation</td><td>Customer and seller ZIP prefixes can be connected to geographic coordinates.</td><td>Customer ZIP prefixes match for 99,163 of 99,441 records; seller ZIP prefixes match for 3,088 of 3,095 records; the lookup contains 19,015 distinct prefixes.</td></tr></tbody></table>
+</section>
+<section id="quality-panel" class="tab-panel" role="tabpanel" aria-labelledby="quality-tab" hidden>
+<h2>Data Quality Report</h2>
+<p class="meta">Generated (UTC): 2026-12-02T16:57:55.830468+00:00</p>
 <p class="meta">Source: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2</p>
 <div class="summary">
 <div class="card">Datasets<strong>8</strong></div>
@@ -93,5 +226,20 @@
 <p class="muted">71 rows, 2 columns, 0 duplicate rows</p>
 <table><thead><tr><th>Column</th><th>Type</th><th>Missing</th><th>Missing %</th><th>Distinct</th><th>Numeric summary</th><th>Top values</th></tr></thead><tbody><tr><td>product_category_name</td><td>str</td><td>0</td><td>0.00%</td><td>71</td><td></td><td></td></tr><tr><td>product_category_name_english</td><td>str</td><td>0</td><td>0.00%</td><td>71</td><td></td><td></td></tr></tbody></table>
 </section>
+</section>
+<script>
+                function showReportTab(panelId, button) {
+                    document.querySelectorAll('.tab-panel').forEach(function(panel) {
+                        panel.hidden = true;
+                    });
+                    document.querySelectorAll('.tab-button').forEach(function(tab) {
+                        tab.classList.remove('active');
+                        tab.setAttribute('aria-selected', 'false');
+                    });
+                    document.getElementById(panelId).hidden = false;
+                    button.classList.add('active');
+                    button.setAttribute('aria-selected', 'true');
+                }
+            </script>
 </main></body>
 </html>
