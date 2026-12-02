@@ -1,13 +1,13 @@
 {
-  "generated_at_utc": "2026-12-02T17:49:29.994152+00:00",
+  "generated_at_utc": "2026-12-02T21:18:24.988984+00:00",
   "source_directory": "C:\\Users\\user\\.cache\\kagglehub\\datasets\\olistbr\\brazilian-ecommerce\\versions\\2",
   "summary": {
     "dataset_count": 8,
     "total_rows": 550759,
-    "issue_count": 4,
+    "issue_count": 9,
     "issues_by_severity": {
       "error": 1,
-      "warning": 3
+      "warning": 8
     }
   },
   "datasets": {
@@ -100,30 +100,45 @@
           "distinct_count": 459
         }
       },
+      "order_status_counts": {
+        "delivered": 96478,
+        "shipped": 1107,
+        "canceled": 625,
+        "unavailable": 609,
+        "invoiced": 314,
+        "processing": 301,
+        "created": 5,
+        "approved": 2
+      },
       "date_ranges": {
         "order_purchase_timestamp": {
           "min": "2016-09-04T21:15:19",
           "max": "2018-10-17T17:30:18",
+          "missing_count": 0,
           "invalid_count": 0
         },
         "order_approved_at": {
           "min": "2016-09-15T12:16:38",
           "max": "2018-09-03T17:40:06",
+          "missing_count": 160,
           "invalid_count": 0
         },
         "order_delivered_carrier_date": {
           "min": "2016-10-08T10:34:01",
           "max": "2018-09-11T19:48:28",
+          "missing_count": 1783,
           "invalid_count": 0
         },
         "order_delivered_customer_date": {
           "min": "2016-10-11T13:46:32",
           "max": "2018-10-17T13:22:46",
+          "missing_count": 2965,
           "invalid_count": 0
         },
         "order_estimated_delivery_date": {
           "min": "2016-09-30T00:00:00",
           "max": "2018-11-12T00:00:00",
+          "missing_count": 0,
           "invalid_count": 0
         }
       }
@@ -333,11 +348,13 @@
         "review_creation_date": {
           "min": "2016-10-02T00:00:00",
           "max": "2018-08-31T00:00:00",
+          "missing_count": 0,
           "invalid_count": 0
         },
         "review_answer_timestamp": {
           "min": "2016-10-07T18:32:28",
           "max": "2018-10-29T12:27:35",
+          "missing_count": 0,
           "invalid_count": 0
         }
       }
@@ -635,6 +652,198 @@
   },
   "issues": [
     {
+      "severity": "warning",
+      "table": "orders",
+      "check": "missing_timestamp_values",
+      "count": 160,
+      "description": "Some timestamp values are missing and may limit timestamp-based metrics.",
+      "columns": [
+        "order_approved_at"
+      ],
+      "details": "We should check missing timestamps by order status and calculate each metric only for records with the timestamps it needs, because these values may be absent by design for cancelled or in-progress orders.",
+      "sample_rows": [
+        {
+          "order_id": "00b1cb0320190ca0daa2c88b35206009",
+          "customer_id": "3532ba38a3fd242259a514ac2b6ae6b6",
+          "order_status": "canceled",
+          "order_purchase_timestamp": "2018-08-28 15:26:39",
+          "order_approved_at": NaN,
+          "order_delivered_carrier_date": NaN,
+          "order_delivered_customer_date": NaN,
+          "order_estimated_delivery_date": "2018-09-12 00:00:00"
+        },
+        {
+          "order_id": "ed3efbd3a87bea76c2812c66a0b32219",
+          "customer_id": "191984a8ba4cbb2145acb4fe35b69664",
+          "order_status": "canceled",
+          "order_purchase_timestamp": "2018-09-20 13:54:16",
+          "order_approved_at": NaN,
+          "order_delivered_carrier_date": NaN,
+          "order_delivered_customer_date": NaN,
+          "order_estimated_delivery_date": "2018-10-17 00:00:00"
+        },
+        {
+          "order_id": "df8282afe61008dc26c6c31011474d02",
+          "customer_id": "aa797b187b5466bc6925aaaa4bb3bed1",
+          "order_status": "canceled",
+          "order_purchase_timestamp": "2017-03-04 12:14:30",
+          "order_approved_at": NaN,
+          "order_delivered_carrier_date": NaN,
+          "order_delivered_customer_date": NaN,
+          "order_estimated_delivery_date": "2017-04-10 00:00:00"
+        },
+        {
+          "order_id": "8d4c637f1accf7a88a4555f02741e606",
+          "customer_id": "b1dd715db389a2077f43174e7a675d07",
+          "order_status": "canceled",
+          "order_purchase_timestamp": "2018-08-29 16:27:49",
+          "order_approved_at": NaN,
+          "order_delivered_carrier_date": NaN,
+          "order_delivered_customer_date": NaN,
+          "order_estimated_delivery_date": "2018-09-13 00:00:00"
+        },
+        {
+          "order_id": "7a9d4c7f9b068337875b95465330f2fc",
+          "customer_id": "7f71ae48074c0cfec9195f88fcbfac55",
+          "order_status": "canceled",
+          "order_purchase_timestamp": "2017-05-01 16:12:39",
+          "order_approved_at": NaN,
+          "order_delivered_carrier_date": NaN,
+          "order_delivered_customer_date": NaN,
+          "order_estimated_delivery_date": "2017-05-30 00:00:00"
+        }
+      ],
+      "sample_group_size": 160
+    },
+    {
+      "severity": "warning",
+      "table": "orders",
+      "check": "missing_timestamp_values",
+      "count": 1783,
+      "description": "Some timestamp values are missing and may limit timestamp-based metrics.",
+      "columns": [
+        "order_delivered_carrier_date"
+      ],
+      "details": "We should check missing timestamps by order status and calculate each metric only for records with the timestamps it needs, because these values may be absent by design for cancelled or in-progress orders.",
+      "sample_rows": [
+        {
+          "order_id": "136cce7faa42fdb2cefd53fdc79a6098",
+          "customer_id": "ed0271e0b7da060a393796590e7b737a",
+          "order_status": "invoiced",
+          "order_purchase_timestamp": "2017-04-11 12:22:08",
+          "order_approved_at": "2017-04-13 13:25:17",
+          "order_delivered_carrier_date": NaN,
+          "order_delivered_customer_date": NaN,
+          "order_estimated_delivery_date": "2017-05-09 00:00:00"
+        },
+        {
+          "order_id": "0760a852e4e9d89eb77bf631eaaf1c84",
+          "customer_id": "d2a79636084590b7465af8ab374a8cf5",
+          "order_status": "invoiced",
+          "order_purchase_timestamp": "2018-08-03 17:44:42",
+          "order_approved_at": "2018-08-07 06:15:14",
+          "order_delivered_carrier_date": NaN,
+          "order_delivered_customer_date": NaN,
+          "order_estimated_delivery_date": "2018-08-21 00:00:00"
+        },
+        {
+          "order_id": "15bed8e2fec7fdbadb186b57c46c92f2",
+          "customer_id": "f3f0e613e0bdb9c7cee75504f0f90679",
+          "order_status": "processing",
+          "order_purchase_timestamp": "2017-09-03 14:22:03",
+          "order_approved_at": "2017-09-03 14:30:09",
+          "order_delivered_carrier_date": NaN,
+          "order_delivered_customer_date": NaN,
+          "order_estimated_delivery_date": "2017-10-03 00:00:00"
+        },
+        {
+          "order_id": "8e24261a7e58791d10cb1bf9da94df5c",
+          "customer_id": "64a254d30eed42cd0e6c36dddb88adf0",
+          "order_status": "unavailable",
+          "order_purchase_timestamp": "2017-11-16 15:09:28",
+          "order_approved_at": "2017-11-16 15:26:57",
+          "order_delivered_carrier_date": NaN,
+          "order_delivered_customer_date": NaN,
+          "order_estimated_delivery_date": "2017-12-05 00:00:00"
+        },
+        {
+          "order_id": "d3c8851a6651eeff2f73b0e011ac45d0",
+          "customer_id": "957f8e082185574de25992dc659ebbc0",
+          "order_status": "processing",
+          "order_purchase_timestamp": "2016-10-05 22:44:13",
+          "order_approved_at": "2016-10-06 15:51:05",
+          "order_delivered_carrier_date": NaN,
+          "order_delivered_customer_date": NaN,
+          "order_estimated_delivery_date": "2016-12-09 00:00:00"
+        }
+      ],
+      "sample_group_size": 1783
+    },
+    {
+      "severity": "warning",
+      "table": "orders",
+      "check": "missing_timestamp_values",
+      "count": 2965,
+      "description": "Some timestamp values are missing and may limit timestamp-based metrics.",
+      "columns": [
+        "order_delivered_customer_date"
+      ],
+      "details": "We should check missing timestamps by order status and calculate each metric only for records with the timestamps it needs, because these values may be absent by design for cancelled or in-progress orders.",
+      "sample_rows": [
+        {
+          "order_id": "136cce7faa42fdb2cefd53fdc79a6098",
+          "customer_id": "ed0271e0b7da060a393796590e7b737a",
+          "order_status": "invoiced",
+          "order_purchase_timestamp": "2017-04-11 12:22:08",
+          "order_approved_at": "2017-04-13 13:25:17",
+          "order_delivered_carrier_date": NaN,
+          "order_delivered_customer_date": NaN,
+          "order_estimated_delivery_date": "2017-05-09 00:00:00"
+        },
+        {
+          "order_id": "ee64d42b8cf066f35eac1cf57de1aa85",
+          "customer_id": "caded193e8e47b8362864762a83db3c5",
+          "order_status": "shipped",
+          "order_purchase_timestamp": "2018-06-04 16:44:48",
+          "order_approved_at": "2018-06-05 04:31:18",
+          "order_delivered_carrier_date": "2018-06-05 14:32:00",
+          "order_delivered_customer_date": NaN,
+          "order_estimated_delivery_date": "2018-06-28 00:00:00"
+        },
+        {
+          "order_id": "0760a852e4e9d89eb77bf631eaaf1c84",
+          "customer_id": "d2a79636084590b7465af8ab374a8cf5",
+          "order_status": "invoiced",
+          "order_purchase_timestamp": "2018-08-03 17:44:42",
+          "order_approved_at": "2018-08-07 06:15:14",
+          "order_delivered_carrier_date": NaN,
+          "order_delivered_customer_date": NaN,
+          "order_estimated_delivery_date": "2018-08-21 00:00:00"
+        },
+        {
+          "order_id": "15bed8e2fec7fdbadb186b57c46c92f2",
+          "customer_id": "f3f0e613e0bdb9c7cee75504f0f90679",
+          "order_status": "processing",
+          "order_purchase_timestamp": "2017-09-03 14:22:03",
+          "order_approved_at": "2017-09-03 14:30:09",
+          "order_delivered_carrier_date": NaN,
+          "order_delivered_customer_date": NaN,
+          "order_estimated_delivery_date": "2017-10-03 00:00:00"
+        },
+        {
+          "order_id": "6942b8da583c2f9957e990d028607019",
+          "customer_id": "52006a9383bf149a4fb24226b173106f",
+          "order_status": "shipped",
+          "order_purchase_timestamp": "2018-01-10 11:33:07",
+          "order_approved_at": "2018-01-11 02:32:30",
+          "order_delivered_carrier_date": "2018-01-11 19:39:23",
+          "order_delivered_customer_date": NaN,
+          "order_estimated_delivery_date": "2018-02-07 00:00:00"
+        }
+      ],
+      "sample_group_size": 2965
+    },
+    {
       "severity": "error",
       "table": "reviews",
       "check": "duplicate_primary_key",
@@ -663,10 +872,75 @@
           "review_answer_timestamp": "2018-03-25 21:03:02"
         }
       ],
+      "sample_group_size": 2,
       "duplicate_key_example": {
         "review_id": "28642ce6250b94cc72bc85960aec6c62"
-      },
-      "sample_group_size": 2
+      }
+    },
+    {
+      "severity": "warning",
+      "table": "orders",
+      "check": "delivered_orders_without_valid_review_score",
+      "count": 646,
+      "description": "Some delivered orders have no valid review score and cannot be labeled for low-review modeling.",
+      "columns": [
+        "order_id",
+        "order_status"
+      ],
+      "details": "We should leave these orders unlabeled for low-review modeling because no valid score is available to determine their outcome.",
+      "sample_rows": [
+        {
+          "order_id": "403b97836b0c04a622354cf531062e5f",
+          "customer_id": "738b086814c6fcc74b8cc583f8516ee3",
+          "order_status": "delivered",
+          "order_purchase_timestamp": "2018-01-02 19:00:43",
+          "order_approved_at": "2018-01-02 19:09:04",
+          "order_delivered_carrier_date": "2018-01-03 18:19:09",
+          "order_delivered_customer_date": "2018-01-20 01:38:59",
+          "order_estimated_delivery_date": "2018-02-06 00:00:00"
+        },
+        {
+          "order_id": "4906eeadde5f70b308c20c4a8f20be02",
+          "customer_id": "4e7656e34357b93f14b40c6400ca3f6e",
+          "order_status": "delivered",
+          "order_purchase_timestamp": "2017-12-08 04:45:26",
+          "order_approved_at": "2017-12-12 03:50:30",
+          "order_delivered_carrier_date": "2017-12-12 17:43:21",
+          "order_delivered_customer_date": "2018-01-09 18:04:58",
+          "order_estimated_delivery_date": "2018-01-03 00:00:00"
+        },
+        {
+          "order_id": "b7a4a9ecb1cd3ef6a3e36a48e200e3be",
+          "customer_id": "c3d8fc500d86b1c961ee144395c13a57",
+          "order_status": "delivered",
+          "order_purchase_timestamp": "2017-05-19 18:13:54",
+          "order_approved_at": "2017-05-20 11:35:41",
+          "order_delivered_carrier_date": "2017-05-30 12:43:50",
+          "order_delivered_customer_date": "2017-06-08 07:53:42",
+          "order_estimated_delivery_date": "2017-06-16 00:00:00"
+        },
+        {
+          "order_id": "59b32faedc12322c672e95ec3716d614",
+          "customer_id": "5baa82a2c45fa3220cb57d9881db3211",
+          "order_status": "delivered",
+          "order_purchase_timestamp": "2018-06-27 11:10:11",
+          "order_approved_at": "2018-06-28 02:15:51",
+          "order_delivered_carrier_date": "2018-06-28 14:57:00",
+          "order_delivered_customer_date": "2018-07-06 16:37:36",
+          "order_estimated_delivery_date": "2018-07-26 00:00:00"
+        },
+        {
+          "order_id": "c2215076050fa358934105b15c34cf3b",
+          "customer_id": "19e7a88b34ef70d108e660c6eb33e82a",
+          "order_status": "delivered",
+          "order_purchase_timestamp": "2017-07-16 10:04:36",
+          "order_approved_at": "2017-07-16 10:15:15",
+          "order_delivered_carrier_date": "2017-07-20 17:42:22",
+          "order_delivered_customer_date": "2017-07-26 20:32:17",
+          "order_estimated_delivery_date": "2017-08-04 00:00:00"
+        }
+      ],
+      "sample_group_size": 646
     },
     {
       "severity": "warning",
@@ -713,19 +987,19 @@
           "product_width_cm": 22.0
         }
       ],
+      "sample_group_size": 3,
       "foreign_key_example": {
         "column": "product_category_name",
         "value": "pc_gamer",
         "reference": "category_translation.product_category_name"
-      },
-      "sample_group_size": 3
+      }
     },
     {
       "severity": "warning",
       "table": "orders",
       "check": "timestamp_order_violation",
       "count": 1359,
-      "description": "order_approved_at is later than order_delivered_carrier_date, even though order_approved_at is expected to happen first. Check the dates for the affected records.",
+      "description": "order_approved_at is later than order_delivered_carrier_date, even though order_approved_at is expected to happen first. We should verify the affected dates because these events are expected to occur in this order.",
       "columns": [
         "order_approved_at",
         "order_delivered_carrier_date"
@@ -782,20 +1056,20 @@
           "order_estimated_delivery_date": "2018-08-06 00:00:00"
         }
       ],
+      "sample_group_size": 1359,
       "timestamp_example": {
         "earlier_column": "order_approved_at",
         "earlier_value": "2018-06-12 23:31:02",
         "later_column": "order_delivered_carrier_date",
         "later_value": "2018-06-11 14:54:00"
-      },
-      "sample_group_size": 1359
+      }
     },
     {
       "severity": "warning",
       "table": "orders",
       "check": "timestamp_order_violation",
       "count": 23,
-      "description": "order_delivered_carrier_date is later than order_delivered_customer_date, even though order_delivered_carrier_date is expected to happen first. Check the dates for the affected records.",
+      "description": "order_delivered_carrier_date is later than order_delivered_customer_date, even though order_delivered_carrier_date is expected to happen first. We should verify the affected dates because these events are expected to occur in this order.",
       "columns": [
         "order_delivered_carrier_date",
         "order_delivered_customer_date"
@@ -852,13 +1126,184 @@
           "order_estimated_delivery_date": "2017-07-31 00:00:00"
         }
       ],
+      "sample_group_size": 23,
       "timestamp_example": {
         "earlier_column": "order_delivered_carrier_date",
         "earlier_value": "2017-07-28 16:57:58",
         "later_column": "order_delivered_customer_date",
         "later_value": "2017-07-25 19:32:56"
-      },
-      "sample_group_size": 23
+      }
+    },
+    {
+      "severity": "warning",
+      "table": "orders",
+      "check": "delivery_duration_out_of_range",
+      "count": 77,
+      "description": "A purchase-to-arrival duration is negative or exceeds the 90-day review threshold.",
+      "columns": [
+        "order_purchase_timestamp",
+        "order_delivered_customer_date"
+      ],
+      "details": "We should investigate these durations before using delivery-time metrics because they may reflect date errors or unusual deliveries. The 90-day limit is a screening threshold, not an automatic exclusion rule.",
+      "sample_rows": [
+        {
+          "order_id": "a4efaffc506a395c9cea7402b078c1e5",
+          "customer_id": "2020559b0ae9910898ef57a8159533ab",
+          "order_status": "delivered",
+          "order_purchase_timestamp": "2018-01-17 10:50:09",
+          "order_approved_at": "2018-01-17 10:58:33",
+          "order_delivered_carrier_date": "2018-01-24 12:30:54",
+          "order_delivered_customer_date": "2018-05-07 19:25:33",
+          "order_estimated_delivery_date": "2018-02-23 00:00:00"
+        },
+        {
+          "order_id": "8b7fd198ad184563c231653673e75a7f",
+          "customer_id": "3eddc75fe2314996f68ddcd89ddb5caf",
+          "order_status": "delivered",
+          "order_purchase_timestamp": "2017-11-14 10:04:27",
+          "order_approved_at": "2017-11-17 08:47:00",
+          "order_delivered_carrier_date": "2018-02-26 17:27:15",
+          "order_delivered_customer_date": "2018-02-27 18:05:08",
+          "order_estimated_delivery_date": "2017-11-28 00:00:00"
+        },
+        {
+          "order_id": "4f39a94d6e474819d898d6df7d394996",
+          "customer_id": "27a410dccb395b6ce45963874d158352",
+          "order_status": "delivered",
+          "order_purchase_timestamp": "2017-04-28 16:28:03",
+          "order_approved_at": "2017-04-29 02:42:51",
+          "order_delivered_carrier_date": "2017-05-09 14:06:48",
+          "order_delivered_customer_date": "2017-09-19 13:54:18",
+          "order_estimated_delivery_date": "2017-05-30 00:00:00"
+        },
+        {
+          "order_id": "b31c7dea63bb08f8cdd1ec32514ccf0b",
+          "customer_id": "2a351c540a0cbdd0d9c266626f6d3acc",
+          "order_status": "delivered",
+          "order_purchase_timestamp": "2017-09-26 18:35:35",
+          "order_approved_at": "2017-09-26 18:49:09",
+          "order_delivered_carrier_date": "2017-09-29 16:23:06",
+          "order_delivered_customer_date": "2018-02-05 21:25:43",
+          "order_estimated_delivery_date": "2017-10-19 00:00:00"
+        },
+        {
+          "order_id": "00d1289d5125017a90e528b5a7cee91f",
+          "customer_id": "ba0ff1667f88b3a0da55d80dff50b0fb",
+          "order_status": "delivered",
+          "order_purchase_timestamp": "2018-03-15 11:11:52",
+          "order_approved_at": "2018-03-15 11:29:14",
+          "order_delivered_carrier_date": "2018-03-16 22:12:16",
+          "order_delivered_customer_date": "2018-06-19 18:42:26",
+          "order_estimated_delivery_date": "2018-04-06 00:00:00"
+        }
+      ],
+      "sample_group_size": 77
+    }
+  ],
+  "metric_readiness": [
+    {
+      "metric": "Low-review rate",
+      "eligible_records": 96478,
+      "complete_records": 95832,
+      "incomplete_records": 646,
+      "completeness_percent": 99.33,
+      "requirements": "Delivered orders with an integer review score from 1 to 5; count each order once."
+    },
+    {
+      "metric": "Average review score",
+      "eligible_records": 96478,
+      "complete_records": 95832,
+      "incomplete_records": 646,
+      "completeness_percent": 99.33,
+      "requirements": "Delivered orders with an integer review score from 1 to 5; count each order once."
+    },
+    {
+      "metric": "On-time delivery rate",
+      "eligible_records": 96478,
+      "complete_records": 96470,
+      "incomplete_records": 8,
+      "completeness_percent": 99.99,
+      "requirements": "Delivered orders with both actual arrival and estimated delivery timestamps."
+    },
+    {
+      "metric": "Late-delivery rate",
+      "eligible_records": 96478,
+      "complete_records": 96470,
+      "incomplete_records": 8,
+      "completeness_percent": 99.99,
+      "requirements": "Delivered orders with both actual arrival and estimated delivery timestamps."
+    },
+    {
+      "metric": "Cancellation rate",
+      "eligible_records": 99441,
+      "complete_records": 99441,
+      "incomplete_records": 0,
+      "completeness_percent": 100.0,
+      "requirements": "Orders with a non-missing order status."
+    },
+    {
+      "metric": "Average delivery delay",
+      "eligible_records": 96478,
+      "complete_records": 96470,
+      "incomplete_records": 8,
+      "completeness_percent": 99.99,
+      "requirements": "Delivered orders with both actual arrival and estimated delivery timestamps."
+    },
+    {
+      "metric": "Delivery time from purchase to arrival",
+      "eligible_records": 96478,
+      "complete_records": 96470,
+      "incomplete_records": 8,
+      "completeness_percent": 99.99,
+      "requirements": "Delivered orders with purchase and actual arrival timestamps."
+    },
+    {
+      "metric": "Freight value share of order value",
+      "eligible_records": 98666,
+      "complete_records": 98666,
+      "incomplete_records": 0,
+      "completeness_percent": 100.0,
+      "requirements": "Orders with item rows and complete item-price/freight totals whose combined value is nonzero."
+    },
+    {
+      "metric": "Repeat-order rate",
+      "eligible_records": 99441,
+      "complete_records": 99441,
+      "incomplete_records": 0,
+      "completeness_percent": 100.0,
+      "requirements": "Orders linked to customer_unique_id; identify repeat customers using that ID."
+    }
+  ],
+  "cleaning_decisions": [
+    {
+      "area": "Source records",
+      "recommendation": "Preserve source rows and columns during profiling.",
+      "reason": "Dropping or imputing data before understanding it could hide quality issues."
+    },
+    {
+      "area": "Missing values",
+      "recommendation": "Leave missing timestamps and scores unchanged, then use only records with the values each metric or model needs.",
+      "reason": "Avoids distorting results or creating unsupported labels."
+    },
+    {
+      "area": "Order status",
+      "recommendation": "Report cancelled orders separately and leave them out of delivery metrics.",
+      "reason": "Cancelled orders were not delivered and have no delivery outcome to measure."
+    },
+    {
+      "area": "Review records",
+      "recommendation": "Do not deduplicate on review_id alone; instead, investigate exact duplicate rows and repeated (review_id, order_id) pairs.",
+      "reason": "The same review ID can occur on different orders."
+    },
+    {
+      "area": "Invalid values",
+      "recommendation": "Investigate negative prices and delivery durations below zero or above 90 days before changing or removing records.",
+      "reason": "These may be data errors or unusual valid cases; 90 days is a screening threshold, not an automatic exclusion rule."
+    },
+    {
+      "area": "Model predictors",
+      "recommendation": "Leave review scores, review text, and review timestamps out of predictors.",
+      "reason": "They reveal the outcome or information recorded after the prediction point."
     }
   ]
 }

@@ -1,6 +1,273 @@
-# Olist Customer Experience
+# Olist Customer Experience: Predicting Dissatisfaction and Improving Seller Performance
 
-This project downloads the Olist Brazilian E-Commerce dataset with KaggleHub, profiles its tables, checks data quality, and writes reports to help investigate the affected records.
+This project uses the Olist Brazilian E-Commerce dataset to understand customer experience and, ultimately, identify delivered orders that may receive low customer ratings. The intended target is a review score of 1 or 2. The primary audience is marketplace operations, seller quality, and customer support teams; the intended decision is which orders or seller categories may need proactive monitoring or support.
+
+The current pipeline downloads and profiles the source data, checks data quality, builds a one-row-per-order analytical dataset, and generates reports. The plan below describes the full analysis and modeling goals; planned work is not represented as already completed.
+
+## Project goals and roadmap
+
+### 1. Define the business problem
+
+- **Goal:** Identify delivered orders that may receive low customer ratings.
+- **Target:** Review score of 1 or 2.
+- **Audience:** Marketplace operations, seller quality, and customer support teams.
+- **Decision:** Which orders or seller categories may need proactive monitoring or support?
+
+### 2. Set up the project
+
+- Create a GitHub repository.
+- Create folders for raw data, processed data, notebooks, reports, and dashboards.
+- Download the Olist e-commerce dataset.
+- Record the dataset version and download date.
+- Document business assumptions and project limitations.
+
+### 3. Review the data structure
+
+Use the orders, order items, customers, sellers, products, reviews, payments, and category translation files.
+
+Understand the main relationships:
+
+- A customer places an order.
+- An order may contain several items.
+- An item is associated with a product and seller.
+- An order may have several payment records.
+- A delivered order may have one or more review records.
+
+### 4. Check data quality
+
+- Identify missing timestamps and review scores.
+- Check duplicate order IDs and review records.
+- Inspect unusual or cancelled order statuses.
+- Check for negative prices or implausible delivery durations.
+- Determine whether the data is complete enough for each proposed metric.
+- Document every cleaning decision.
+
+### 5. Establish one row per order
+
+Aggregate order items and payments before joining them to the order table.
+
+For each order, calculate:
+
+- Number of items.
+- Total item value.
+- Total freight value.
+- Number of sellers.
+- Number of products.
+- Main product category.
+- Payment value.
+- Maximum installment count.
+- Main payment type.
+- Customer state.
+
+If there are duplicate reviews, choose and document a transparent rule, such as selecting the latest review.
+
+### 6. Create customer-experience metrics
+
+Calculate:
+
+- Low-review rate.
+- Average review score.
+- On-time delivery rate.
+- Late-delivery rate.
+- Cancellation rate.
+- Average delivery delay.
+- Delivery time from purchase to arrival.
+- Freight value as a share of order value.
+- Repeat-order rate at the customer level.
+
+Use `customer_unique_id` rather than `customer_id` when identifying repeat customers.
+
+### 7. Separate delivered and cancelled orders
+
+Analyze delivery and review metrics only for delivered orders. Keep cancelled orders in a separate operational metric because:
+
+- They were not delivered.
+- Delivery delay calculations may not apply.
+- Mixing them could distort average delivery performance.
+
+### 8. Conduct descriptive analysis
+
+Compare experience metrics across:
+
+- Product categories.
+- Sellers.
+- Customer states.
+- Delivery status.
+- Freight-cost ranges.
+- Payment types.
+- Order values.
+- Number of installments.
+
+Use counts alongside percentages so that conclusions from small groups are not overstated.
+
+### 9. Investigate factors associated with low reviews
+
+Test whether low reviews are associated with:
+
+- Late delivery.
+- Long delivery time.
+- High freight costs.
+- Multiple sellers.
+- Certain product categories.
+- Multiple installments.
+- Large or low-value purchases.
+- Long review response delays.
+
+Use confidence intervals or statistical comparisons where appropriate. Describe findings as associations rather than causes.
+
+### 10. Prepare for modeling
+
+Create a modeling table containing one row per delivered and reviewed order.
+
+Define the target:
+
+- `1` = review score of 1 or 2.
+- `0` = review score of 3, 4, or 5.
+
+Only use features that would be available before or close to delivery. Exclude:
+
+- Actual review score.
+- Review text.
+- Review timestamp.
+- Information that would directly reveal the outcome.
+- Features with significant future leakage.
+
+### 11. Create a time-based training split
+
+Sort orders by purchase timestamp. Use older orders for training and newer orders for testing. Avoid a random split because it may expose the model to future information. Reserve part of the training period for validation.
+
+### 12. Preprocess the features
+
+Handle:
+
+- Missing numeric values.
+- Missing categories.
+- Numeric scaling.
+- Categorical encoding.
+- Unseen categories in the test period.
+- Potential class imbalance.
+
+Store each preprocessing step in a reproducible pipeline.
+
+### 13. Train a baseline model
+
+Begin with logistic regression or a similar interpretable model. Use it to establish baseline performance, identify important model features, and provide a useful benchmark for the neural network.
+
+### 14. Train a TensorFlow/Keras model
+
+Train a feed-forward neural network using:
+
+- Dense layers.
+- ReLU activations.
+- Dropout regularization.
+- Binary cross-entropy loss.
+- An Adam optimizer.
+
+Address class imbalance using class weights or an equivalent approach. Use early stopping and retain the best validation model.
+
+### 15. Evaluate the models
+
+Evaluate on the holdout test period using:
+
+- Precision.
+- Recall.
+- PR-AUC.
+- ROC-AUC.
+- Confusion matrix.
+- Calibration.
+- Performance by category or region.
+
+Avoid treating accuracy as the primary result, especially if low reviews are a minority class.
+
+### 16. Select an alert threshold
+
+Test several probability thresholds. Consider:
+
+- Number of alerts generated.
+- Support-team workload.
+- Number of dissatisfied orders missed.
+- False positives.
+- Cost of proactive contact.
+
+Choose a threshold based on an explicit operational trade-off, not only the default 0.5 cutoff.
+
+### 17. Test for fairness and stability
+
+Check whether model performance differs by:
+
+- Customer state.
+- Product category.
+- Order value.
+- Freight cost.
+- Payment type.
+
+Investigate whether the model disproportionately penalizes specific seller or customer groups. Do not deploy it for automatic penalties unless a qualified review process is in place.
+
+### 18. Design a hypothetical experiment
+
+Propose an A/B test:
+
+- **Control:** Existing support process.
+- **Treatment:** Proactive contact for high-risk orders.
+- **Primary metric:** Low-review rate or customer support resolution.
+- **Guardrail metrics:** Contact fatigue, cancellation rate, and support cost.
+- **Unit of randomization:** Order or customer.
+- **Required sample size:** Calculate from an appropriate baseline and minimum detectable effect.
+
+Label the experiment as a recommendation or simulation because the Olist dataset contains no randomized experiment.
+
+### 19. Quantify business impact
+
+Create scenarios showing:
+
+- Percentage of low-review orders detected.
+- Number of proactive interventions possible.
+- Expected reduction in low reviews.
+- Support cost.
+- Estimated improvement in repeat purchase or retained revenue.
+- Benefit-cost ratio.
+
+Use ranges or sensitivity analysis instead of one unsupported exact value.
+
+### 20. Package the project for recruiters
+
+Include:
+
+- A concise README.
+- A data dictionary.
+- SQL or Python data-modeling logic.
+- Exploratory visualizations.
+- Baseline and TensorFlow model results.
+- Model limitations.
+- Dashboard or interactive report.
+- Executive summary.
+- Reproducible instructions.
+- Source links and license notes.
+
+### 21. Write the executive summary
+
+Structure it as:
+
+1. **Business problem**
+2. **Key findings**
+3. **Most influential factors**
+4. **Model performance**
+5. **Recommended actions**
+6. **Proposed experiment**
+7. **Limitations**
+8. **Next steps**
+
+Keep the main message focused on decisions, not only technical details.
+
+### Final deliverable
+
+The completed analysis should answer:
+
+- When do customers experience poor outcomes?
+- Which factors are associated with low satisfaction?
+- Can a model identify likely dissatisfaction without knowing the review?
+- Which operational changes are worth testing?
+- What should the company measure next?
 
 ## Data source
 
@@ -51,7 +318,7 @@ Supporting exports are organized under `reports\data_relationships_and_quality\`
 
 The relationship CSVs export the relationship summaries and coverage metrics shown in the HTML report; they do not contain joined source records. The three finding-specific quality CSVs contain only the original source-table columns. They are sorted by the table's primary key: `review_id`, `product_id`, or `order_id`, respectively. The timestamp file combines the affected rows from both timestamp checks without duplicating an order that violates both.
 
-The HTML report's first tab maps the main dataset relationships and shows match-coverage bars, followed by summaries of repeat customers, order items, product-category translations, seller activity, payment behavior, review scores by order status, and customer/seller ZIP-prefix coverage. The second tab contains the quality findings, examples, and dataset profiles. The third tab summarizes the order-level feature dataset, defines its derived fields, and links to the CSV export.
+The HTML report's first tab maps the main dataset relationships and shows match-coverage bars, followed by summaries of repeat customers, order items, product-category translations, seller activity, payment behavior, review scores by order status, and customer/seller ZIP-prefix coverage. The second tab contains the quality findings, examples, dataset profiles, order-status counts, metric-readiness coverage, and documented cleaning decisions. The third tab summarizes the order-level feature dataset, defines its derived fields, and links to the CSV export.
 
 ## Order-level analytical dataset
 
@@ -65,16 +332,36 @@ The pipeline creates `data\processed\order_level_features.csv`, with one row per
 
 The source tables are not modified. The exported table is an analytical feature dataset, not a cleaned replacement for the source data.
 
-## Current findings
+## Data quality checks and recommended cleaning approach
 
-The latest generated report covers 550,759 rows across eight tables and contains four finding instances: one error and three warnings.
+The report checks missing and invalid timestamps, missing review scores, duplicate order IDs, exact duplicate rows, repeated `(review_id, order_id)` pairs, recognized and cancelled order statuses, numeric ranges, and timestamp order. Reused `review_id` values across different orders are reported as identifier collisions, not automatically treated as duplicate review records.
+
+The report also lists eligible and complete record counts for the proposed low-review, review-score, delivery, cancellation, freight-share, and repeat-order metrics. These counts measure required-value availability, not overall validity; review the findings before using a metric. The recommended data-handling section separates each action from its rationale:
+
+| Area | Recommendation | Reason |
+| --- | --- | --- |
+| Source records | Preserve source rows and columns during profiling. | Dropping or imputing data before understanding it could hide quality issues. |
+| Missing values | Leave missing timestamps and scores unchanged, then use only records with the values each metric or model needs. | This avoids distorting results or creating unsupported labels. |
+| Order status | Report cancelled orders separately and leave them out of delivery metrics. | Cancelled orders were not delivered and have no delivery outcome to measure. |
+| Review records | Do not deduplicate on `review_id` alone; investigate exact duplicate rows and repeated `(review_id, order_id)` pairs. | The same review ID can occur on different orders. |
+| Invalid values | Investigate negative prices and delivery durations below zero or above 90 days before changing or removing records. | These may be data errors or unusual valid cases; 90 days is a screening threshold, not an automatic exclusion rule. |
+| Model predictors | Leave review scores, review text, and review timestamps out of predictors. | They reveal the outcome or information recorded after the prediction point. |
+
+### Findings in the source snapshot
+
+The latest generated report covers 550,759 rows across eight tables and contains nine findings: one error and eight warnings. Counts are regenerated from the downloaded data each run.
 
 | Severity | Table | Finding | Affected rows | Description |
 | --- | --- | --- | ---: | --- |
 | Error | `reviews` | Duplicate primary key (`review_id`) | 1,603 | A `review_id` expected to identify one row appears in multiple review records. |
+| Warning | `orders` | Missing `order_approved_at` | 160 | Missing timestamps are reviewed by order status and metric requirements. |
+| Warning | `orders` | Missing `order_delivered_carrier_date` | 1,783 | Some orders have no carrier handoff timestamp. |
+| Warning | `orders` | Missing `order_delivered_customer_date` | 2,965 | Some orders have no arrival timestamp; many are not delivered. |
+| Warning | `orders` | Delivered orders without valid review score | 646 | No score is linked, so these orders cannot be labeled for low-review modeling. |
 | Warning | `products` | Unmatched foreign key (`product_category_name`) | 13 | Product category values have no match in the category translation table. |
 | Warning | `orders` | Timestamp order violation | 1,359 | `order_approved_at` is later than `order_delivered_carrier_date`. |
 | Warning | `orders` | Timestamp order violation | 23 | `order_delivered_carrier_date` is later than `order_delivered_customer_date`. |
+| Warning | `orders` | Purchase-to-arrival duration outside 0-90 days | 77 | Flagged for inspection; records are not automatically removed or corrected. |
 
 ### What the duplicate review IDs show
 
@@ -99,6 +386,6 @@ The affected rows are relevant to calculations of the corresponding elapsed time
 - The quality checks and investigation exports are implemented in [`src/data_quality_report.py`](src/data_quality_report.py).
 - Order-level aggregation is implemented in [`src/order_level_features.py`](src/order_level_features.py).
 - Dataset loading, report generation, and feature export are implemented in [`src/run_customer_experience_pipeline.py`](src/run_customer_experience_pipeline.py).
-- No source rows are removed or corrected; the current findings do not trigger automatic cleaning.
+- No source rows are removed or corrected; findings trigger investigation, not automatic cleaning.
 - The source and derived datasets are processed with Pandas; the order-level dataset is exported to `data\processed\order_level_features.csv`.
-- The next step is to define a modeling target and validate candidate features, including which review fields are appropriate for the intended prediction task.
+- The next step is to create delivered-order experience metrics and a separate delivered-and-reviewed modeling table using only features available by the prediction time.
