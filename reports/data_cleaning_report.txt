@@ -1,5 +1,5 @@
 DATA CLEANING REPORT
-Generated (UTC): 2026-12-02T14:46:52.706558+00:00
+Generated (UTC): 2026-12-02T15:20:18.759785+00:00
 Source directory: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
 Datasets: 8
 Total rows: 550,759

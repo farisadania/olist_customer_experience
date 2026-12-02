@@ -1,11 +1,12 @@
-'''Profiles dataset tables, checks data quality, and writes text, JSON, and HTML reports.
+'''Profiles dataset tables, checks data quality, and writes CSV, text, JSON, and HTML reports.
 
 Inputs:
     A mapping of table names to DataFrames, the source directory, and source filenames.
 Outputs:
-    A quality report dictionary and JSON, text, and HTML report files in the requested output directory.
+    A quality report dictionary and CSV, JSON, text, and HTML report files in the requested output directory.
 '''
 
+import csv
 import html
 import json
 from collections import Counter
@@ -96,6 +97,7 @@ def _add_issue(
     sample_group_size=None,
     foreign_key_example=None,
     timestamp_example=None,
+    affected_row_indices=None,
 ):
     '''Adds a structured data-quality finding to the issue list.
 
@@ -112,6 +114,7 @@ def _add_issue(
         sample_group_size: Total number of rows matching the example duplicate key.
         foreign_key_example: Optional unmatched foreign-key value and its reference.
         timestamp_example: Optional values demonstrating an unexpected date order.
+        affected_row_indices: Optional zero-based row positions for every affected record.
 
     Returns:
         None. The issues list is updated in place.
@@ -140,8 +143,22 @@ def _add_issue(
     if timestamp_example is not None:
         issue["timestamp_example"] = timestamp_example
         issue["sample_group_size"] = int(sample_group_size)
+    if affected_row_indices is not None:
+        issue["affected_row_indices"] = affected_row_indices
     # Store the completed finding in the report's issue list.
     issues.append(issue)
+
+
+def _row_positions(mask):
+    '''Converts a boolean row mask into zero-based DataFrame row positions.
+
+    Args:
+        mask: Boolean pandas Series identifying rows of interest.
+
+    Returns:
+        A list of zero-based integer row positions.
+    '''
+    return mask.to_numpy().nonzero()[0].tolist()
 
 
 def _describe_issue(check, table, columns=None, details=None):
@@ -312,7 +329,15 @@ def build_cleaning_report(datasets, source_dir, dataset_filenames):
         }
         duplicate_rows = int(dataframe.duplicated().sum())
         if duplicate_rows:
-            _add_issue(issues, "warning", table, "duplicate_rows", duplicate_rows)
+            duplicate_row_mask = dataframe.duplicated(keep=False)
+            _add_issue(
+                issues,
+                "warning",
+                table,
+                "duplicate_rows",
+                duplicate_rows,
+                affected_row_indices=_row_positions(duplicate_row_mask),
+            )
 
         dataset_reports[table] = {
             "filename": dataset_filenames[table],
@@ -336,10 +361,19 @@ def build_cleaning_report(datasets, source_dir, dataset_filenames):
             )
         elif key_columns:
             null_key_rows = int(dataframe[key_columns].isna().any(axis=1).sum())
+            null_key_mask = dataframe[key_columns].isna().any(axis=1)
             duplicate_key_mask = dataframe.duplicated(subset=key_columns, keep=False)
             duplicate_key_rows = int(duplicate_key_mask.sum())
             if null_key_rows:
-                _add_issue(issues, "error", table, "null_primary_key", null_key_rows, key_columns)
+                _add_issue(
+                    issues,
+                    "error",
+                    table,
+                    "null_primary_key",
+                    null_key_rows,
+                    key_columns,
+                    affected_row_indices=_row_positions(null_key_mask),
+                )
             if duplicate_key_rows:
                 # Select one duplicated key value and match every row in that key group.
                 first_duplicate_key = dataframe.loc[duplicate_key_mask, key_columns].iloc[0]
@@ -370,6 +404,7 @@ def build_cleaning_report(datasets, source_dir, dataset_filenames):
                     sample_rows=duplicate_samples.to_dict(orient="records"),
                     duplicate_key_example=example_key,
                     sample_group_size=len(example_group),
+                    affected_row_indices=_row_positions(duplicate_key_mask),
                 )
 
         # Parse configured date columns and record ranges and invalid values.
@@ -387,7 +422,16 @@ def build_cleaning_report(datasets, source_dir, dataset_filenames):
                 "invalid_count": invalid_count,
             }
             if invalid_count:
-                _add_issue(issues, "warning", table, "invalid_date_values", invalid_count, [column])
+                invalid_date_mask = dataframe[column].notna() & parsed.isna()
+                _add_issue(
+                    issues,
+                    "warning",
+                    table,
+                    "invalid_date_values",
+                    invalid_count,
+                    [column],
+                    affected_row_indices=_row_positions(invalid_date_mask),
+                )
 
     # Find non-null foreign-key values with no matching target record.
     for source_table, source_column, target_table, target_column in FOREIGN_KEYS:
@@ -435,6 +479,7 @@ def build_cleaning_report(datasets, source_dir, dataset_filenames):
                     "value": example_value,
                     "reference": example_reference,
                 },
+                affected_row_indices=_row_positions(unmatched_mask),
             )
 
     # Check numeric fields against their configured bounds.
@@ -447,7 +492,16 @@ def build_cleaning_report(datasets, source_dir, dataset_filenames):
         numeric_values = pd.to_numeric(dataframe[column], errors="coerce")
         invalid_count = int((dataframe[column].notna() & numeric_values.isna()).sum())
         if invalid_count:
-            _add_issue(issues, "warning", table, "invalid_numeric_values", invalid_count, [column])
+            invalid_numeric_mask = dataframe[column].notna() & numeric_values.isna()
+            _add_issue(
+                issues,
+                "warning",
+                table,
+                "invalid_numeric_values",
+                invalid_count,
+                [column],
+                affected_row_indices=_row_positions(invalid_numeric_mask),
+            )
 
         invalid_range = numeric_values.notna()
         if minimum is not None:
@@ -464,6 +518,7 @@ def build_cleaning_report(datasets, source_dir, dataset_filenames):
                 range_count,
                 [column],
                 f"Expected values between {minimum} and {maximum}",
+                affected_row_indices=_row_positions(invalid_range),
             )
 
     # Flag date pairs where the earlier event occurs after the later event.
@@ -503,6 +558,7 @@ def build_cleaning_report(datasets, source_dir, dataset_filenames):
                 sample_rows=sample_rows.to_dict(orient="records"),
                 sample_group_size=invalid_order_count,
                 timestamp_example=timestamp_example,
+                affected_row_indices=_row_positions(invalid_order_mask),
             )
 
     # Aggregate findings and return the complete report structure.
@@ -733,15 +789,139 @@ def _render_html_report(report):
     return "\n".join(sections)
 
 
-def write_cleaning_report(report, output_dir):
-    '''Writes the completed report as JSON, readable text, and browser-viewable HTML.
+def _write_findings_csv(report, datasets, csv_path, check=None):
+    '''Writes every record affected by a finding to an investigation-ready CSV.
+
+    Args:
+        report: Quality report dictionary produced by build_cleaning_report.
+        datasets: Mapping of table names to the source DataFrames.
+        csv_path: Path where the CSV export will be written.
+        check: Optional quality-check name to include in this export.
+
+    Returns:
+        None. The CSV file is written to csv_path.
+    '''
+    # Build a shared record-column set while retaining source column names.
+    record_fields = []
+    for dataframe in datasets.values():
+        for column in dataframe.columns:
+            field = f"record_{column}"
+            if field not in record_fields:
+                record_fields.append(field)
+
+    # Include finding context and the source DataFrame row for each affected record.
+    fieldnames = [
+        "finding_severity",
+        "finding_table",
+        "finding_check",
+        "finding_count",
+        "finding_columns",
+        "finding_details",
+        "finding_description",
+        "source_file",
+        "source_row_number",
+        *record_fields,
+    ]
+    with csv_path.open("w", encoding="utf-8-sig", newline="") as findings_file:
+        writer = csv.DictWriter(findings_file, fieldnames=fieldnames)
+        writer.writeheader()
+        for issue in report["issues"]:
+            if check is not None and issue["check"] != check:
+                continue
+            table = issue["table"]
+            positions = issue.get("affected_row_indices", [])
+            base_row = {
+                "finding_severity": issue["severity"],
+                "finding_table": table,
+                "finding_check": issue["check"],
+                "finding_count": issue["count"],
+                "finding_columns": ", ".join(issue.get("columns", [])),
+                "finding_details": issue.get("details", ""),
+                "finding_description": issue["description"],
+                "source_file": report["datasets"].get(table, {}).get("filename", ""),
+            }
+
+            # Keep findings without identifiable source rows visible in the export.
+            if not positions:
+                writer.writerow(base_row)
+                continue
+
+            # Write one CSV row per affected source record, even when findings overlap.
+            dataframe = datasets[table]
+            for position in positions:
+                record = dataframe.iloc[position]
+                csv_row = {
+                    **base_row,
+                    "source_row_number": position + 1,
+                }
+                for column, value in record.items():
+                    csv_row[f"record_{column}"] = "" if pd.isna(value) else value
+                writer.writerow(csv_row)
+
+
+def _write_original_finding_rows_csv(report, datasets, csv_path, check):
+    '''Writes affected records with only their original source-table columns.
+
+    Args:
+        report: Quality report dictionary produced by build_cleaning_report.
+        datasets: Mapping of table names to the source DataFrames.
+        csv_path: Path where the original records will be written.
+        check: Quality-check name selecting the affected records.
+
+    Returns:
+        None. The original source records are written to csv_path.
+    '''
+    # Gather affected row positions and ensure the export has one source schema.
+    issues = [issue for issue in report["issues"] if issue["check"] == check]
+    source_tables = {issue["table"] for issue in issues}
+    if len(source_tables) > 1:
+        raise ValueError(
+            f"Cannot export original rows for {check} from multiple tables to one CSV."
+        )
+    if not source_tables:
+        csv_path.write_text("", encoding="utf-8-sig")
+        return
+
+    table = source_tables.pop()
+    positions = sorted(
+        {
+            position
+            for issue in issues
+            for position in issue.get("affected_row_indices", [])
+        }
+    )
+    primary_key_columns = PRIMARY_KEYS.get(table, [])
+    missing_key_columns = [
+        column for column in primary_key_columns if column not in datasets[table].columns
+    ]
+    if not primary_key_columns or missing_key_columns:
+        raise ValueError(
+            f"Cannot sort {check} records because {table} is missing primary-key columns: "
+            f"{missing_key_columns or primary_key_columns}."
+        )
+
+    # Keep original source columns and order affected records by the table's primary key.
+    affected_rows = datasets[table].iloc[positions].sort_values(
+        by=primary_key_columns,
+        kind="stable",
+    )
+    affected_rows.to_csv(
+        csv_path,
+        index=False,
+        encoding="utf-8-sig",
+    )
+
+
+def write_cleaning_report(report, output_dir, datasets):
+    '''Writes the completed report as CSV, JSON, readable text, and browser-viewable HTML.
 
     Args:
         report: Quality report dictionary produced by build_cleaning_report.
         output_dir: Directory where the report files will be written.
+        datasets: Mapping of table names to the source DataFrames.
 
     Returns:
-        A tuple containing the JSON, text, and HTML report paths, in that order.
+        A tuple containing JSON, text, HTML, combined CSV, and check-specific CSV paths.
     '''
     # Create the output folder and define all report file paths.
     output_dir = Path(output_dir)
@@ -749,10 +929,27 @@ def write_cleaning_report(report, output_dir):
     json_path = output_dir / "data_cleaning_report.json"
     text_path = output_dir / "data_cleaning_report.txt"
     html_path = output_dir / "data_cleaning_report.html"
+    csv_path = output_dir / "data_quality_findings.csv"
+    check_csv_paths = {
+        "duplicate_primary_key": output_dir / "duplicate_primary_key.csv",
+        "unmatched_foreign_key": output_dir / "unmatched_foreign_key.csv",
+        "timestamp_order_violation": output_dir / "timestamp_order_violation.csv",
+    }
 
-    # Save the structured report for programmatic use.
+    # Save the structured report without internal row positions used by the CSV export.
+    json_report = {
+        **report,
+        "issues": [
+            {
+                key: value
+                for key, value in issue.items()
+                if key != "affected_row_indices"
+            }
+            for issue in report["issues"]
+        ],
+    }
     with json_path.open("w", encoding="utf-8") as report_file:
-        json.dump(report, report_file, indent=2, ensure_ascii=False, default=str)
+        json.dump(json_report, report_file, indent=2, ensure_ascii=False, default=str)
 
     # Build the readable text summary and append per-dataset details.
     lines = [
@@ -818,7 +1015,10 @@ def write_cleaning_report(report, output_dir):
     else:
         lines.append("  No configured quality issues found.")
 
-    # Write text and HTML outputs, then return every generated file path.
+    # Write text, HTML, and CSV outputs, then return every generated path.
     text_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     html_path.write_text(_render_html_report(report), encoding="utf-8")
-    return json_path, text_path, html_path
+    for check, check_csv_path in check_csv_paths.items():
+        _write_original_finding_rows_csv(report, datasets, check_csv_path, check)
+    _write_findings_csv(report, datasets, csv_path)
+    return json_path, text_path, html_path, csv_path, *check_csv_paths.values()

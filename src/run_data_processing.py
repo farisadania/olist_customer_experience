@@ -1,9 +1,9 @@
-'''Downloads Olist datasets, generates a quality report, and registers tables with DuckDB.
+'''Downloads Olist datasets, generates quality reports, and registers tables with DuckDB.
 
 Inputs:
     KaggleHub's Olist dataset and its CSV files.
 Outputs:
-    A processing log, JSON, text, and HTML quality reports, and DataFrames registered with DuckDB.
+    A processing log, JSON, text, HTML, and CSV quality reports, and DataFrames registered with DuckDB.
 '''
 
 import kagglehub
@@ -71,6 +71,7 @@ report = build_cleaning_report(all_datasets, dataset_dir, dataset_filenames)
 report_paths = write_cleaning_report(
     report,
     Path(__file__).resolve().parent.parent / "reports",
+    all_datasets,
 )
 logging.info(f"Data cleaning reports written to {', '.join(str(report_path) for report_path in report_paths)}")
 logging.info(
