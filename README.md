@@ -299,11 +299,11 @@ python -m pip install -r requirements.txt
 python src\run_customer_experience_pipeline.py
 ```
 
-The script downloads the dataset if it is not already available in the KaggleHub cache. It builds the quality report and order-level feature dataset from the source tables, then exports the reports and feature CSV.
+The script downloads the dataset if it is not already available in the KaggleHub cache. It builds the quality report, one-row-per-order feature dataset, and customer-experience metrics dataset, then exports the reports and CSVs.
 
 ## Reports and investigation files
 
-The combined, project-wide HTML report is written to `reports\olist_customer_experience_report.html`. Its tabs contain dataset relationships, data quality, and the order-level analytical dataset; later project stages can add their outputs as additional tabs.
+The combined, project-wide HTML report is written to `reports\olist_customer_experience_report.html`. Its tabs contain dataset relationships, data quality, the order-level analytical dataset, and customer-experience metrics; later project stages can add their outputs as additional tabs.
 
 Supporting exports are organized under `reports\data_relationships_and_quality\`:
 
@@ -320,7 +320,7 @@ Supporting exports are organized under `reports\data_relationships_and_quality\`
 
 The relationship CSVs export the relationship summaries and coverage metrics shown in the HTML report; they do not contain joined source records. The three finding-specific quality CSVs contain only the original source-table columns. They are sorted by the table's primary key: `review_id`, `product_id`, or `order_id`, respectively. The timestamp file combines the affected rows from both timestamp checks without duplicating an order that violates both.
 
-The HTML report's first tab maps the main dataset relationships and shows match-coverage bars, followed by summaries of repeat customers, order items, product-category translations, seller activity, payment behavior, review scores by order status, and customer/seller ZIP-prefix coverage. The second tab contains the quality findings, examples, dataset profiles, order-status counts, metric-readiness coverage, and documented cleaning decisions. The third tab summarizes the order-level feature dataset, defines its derived fields, and links to the CSV export.
+The HTML report's first tab maps the main dataset relationships and shows match-coverage bars, followed by summaries of repeat customers, order items, product-category translations, seller activity, payment behavior, review scores by order status, and customer/seller ZIP-prefix coverage. The second tab contains the quality findings, examples, dataset profiles, order-status counts, metric-readiness coverage, and documented cleaning decisions. The third tab summarizes the order-level feature dataset, defines its derived fields, and links to the CSV export. The fourth tab presents overall customer-experience metrics, their eligible populations and definitions, and a link to the order-level metrics CSV.
 
 ## Order-level analytical dataset
 
@@ -333,6 +333,26 @@ The pipeline creates `data\processed\order_level_features.csv`, with one row per
 - Orders without item or payment records remain in the dataset. Their corresponding counts and totals are zero; missing values within existing source rows remain missing.
 
 The source tables are not modified. The exported table is an analytical feature dataset, not a cleaned replacement for the source data.
+
+## Customer-experience metrics
+
+The pipeline creates `data\processed\customer_experience_metrics.csv`, retaining the order-level fields and adding per-order metric columns. The fourth HTML tab reports the overall values and the records used for each calculation.
+
+| Metric | Definition |
+| --- | --- |
+| Low-review rate | Delivered orders with an integer review score of 1 or 2 divided by delivered orders with a valid integer score from 1 to 5. |
+| Average review score | Mean valid review score among delivered orders with a score. |
+| On-time delivery rate | Delivered orders arriving on or before the estimated timestamp divided by delivered orders with both timestamps. |
+| Late-delivery rate | Delivered orders arriving after the estimate divided by delivered orders with both timestamps. |
+| Cancellation rate | Cancelled orders divided by all orders with a known status. |
+| Average delivery delay | Mean positive lateness, in days, among delivered orders arriving after the estimate. |
+| Delivery time from purchase to arrival | Mean elapsed days between purchase and arrival among delivered orders with both timestamps. |
+| Freight value share of order value | Mean per-order freight share, calculated as freight divided by item value plus freight, for orders with a positive combined value. |
+| Repeat-order rate | Distinct `customer_unique_id` values with more than one order divided by distinct `customer_unique_id` values with at least one order. |
+
+The CSV adds `low_review_flag`, `cancellation_flag`, `on_time_delivery_flag`, `late_delivery_flag`, `delivery_delay_days`, `delivery_time_days`, `freight_share_of_order_value`, and `repeat_customer_flag`. Flags are missing when the order is outside the metric's eligible population or the necessary values are unavailable. The delivery-time calculation uses all delivered orders with parseable purchase and arrival timestamps; unusual durations remain in the data and are flagged separately by data-quality checks.
+
+These are descriptive measures, not causal findings. The exported metrics table is not model-ready: build a separate delivered-and-reviewed modeling table, use review score only to define the target, and exclude review outcomes and other information unavailable at prediction time.
 
 ## Data quality checks and recommended cleaning approach
 
@@ -387,7 +407,8 @@ The affected rows are relevant to calculations of the corresponding elapsed time
 
 - The quality checks and investigation exports are implemented in [`src/data_quality_report.py`](src/data_quality_report.py).
 - Order-level aggregation is implemented in [`src/order_level_features.py`](src/order_level_features.py).
+- Customer-experience metric calculations are implemented in [`src/customer_experience_metrics.py`](src/customer_experience_metrics.py).
 - Dataset loading, report generation, and feature export are implemented in [`src/run_customer_experience_pipeline.py`](src/run_customer_experience_pipeline.py).
 - No source rows are removed or corrected; findings trigger investigation, not automatic cleaning.
-- The source and derived datasets are processed with Pandas; the order-level dataset is exported to `data\processed\order_level_features.csv`.
-- The next step is to create delivered-order experience metrics and a separate delivered-and-reviewed modeling table using only features available by the prediction time.
+- The source and derived datasets are processed with Pandas; order-level features and customer-experience measures are exported to `data\processed\order_level_features.csv` and `data\processed\customer_experience_metrics.csv`.
+- The next step is descriptive analysis across product categories, sellers, customer states, delivery status, freight ranges, payment types, order values, and installment counts.

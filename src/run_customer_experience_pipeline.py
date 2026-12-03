@@ -4,7 +4,7 @@ Inputs:
     KaggleHub's Olist dataset and its CSV files.
 Outputs:
     A processing log, project-wide HTML report, organized relationship and quality exports,
-    and an order-level feature CSV.
+    an order-level feature CSV, and an order-level customer-experience metrics CSV.
 '''
 
 import kagglehub
@@ -13,9 +13,11 @@ import logging
 from pathlib import Path
 if __package__:
     from .data_quality_report import build_cleaning_report, write_cleaning_report
+    from .customer_experience_metrics import build_customer_experience_metrics
     from .order_level_features import build_order_level_dataset
 else:
     from data_quality_report import build_cleaning_report, write_cleaning_report
+    from customer_experience_metrics import build_customer_experience_metrics
     from order_level_features import build_order_level_dataset
 
 logger = logging.getLogger(__name__)
@@ -85,6 +87,13 @@ geolocation_zip_prefixes = set(
 # Build the source quality report before creating the derived feature dataset.
 report = build_cleaning_report(all_datasets, dataset_dir, dataset_filenames)
 order_level_dataset = build_order_level_dataset(all_datasets)
+customer_experience_metrics, customer_experience_summary = (
+    build_customer_experience_metrics(all_datasets, order_level_dataset)
+)
+logger.info(
+    "Calculated %s customer-experience summary metrics.",
+    len(customer_experience_summary),
+)
 processed_data_dir = Path(__file__).resolve().parent.parent / "data" / "processed"
 processed_data_dir.mkdir(parents=True, exist_ok=True)
 order_level_dataset_path = processed_data_dir / "order_level_features.csv"
@@ -98,8 +107,21 @@ logger.info(
     order_level_dataset_path,
     f"{len(order_level_dataset):,}",
 )
+customer_experience_metrics_path = (
+    processed_data_dir / "customer_experience_metrics.csv"
+)
+customer_experience_metrics.to_csv(
+    customer_experience_metrics_path,
+    index=False,
+    encoding="utf-8-sig",
+)
+logger.info(
+    "Customer-experience metrics dataset written to %s (%s orders).",
+    customer_experience_metrics_path,
+    f"{len(customer_experience_metrics):,}",
+)
 
-# Generate the project report with all three views.
+# Generate the project report with all four views.
 report_paths = write_cleaning_report(
     report=report,
     output_dir=Path(__file__).resolve().parent.parent / "reports",
@@ -107,6 +129,8 @@ report_paths = write_cleaning_report(
     order_level_dataset=order_level_dataset,
     order_level_dataset_path=order_level_dataset_path,
     geolocation_zip_prefixes=geolocation_zip_prefixes,
+    customer_experience_summary=customer_experience_summary,
+    customer_experience_metrics_path=customer_experience_metrics_path,
 )
 logger.info(
     "Data quality reports written to %s",

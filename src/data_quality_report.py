@@ -1,9 +1,9 @@
 '''Profiles dataset tables, checks data quality, and writes organized project reports.
 
 Inputs:
-    A mapping of table names to DataFrames, the source directory, and source filenames.
+    Source DataFrames, an order-level DataFrame, and customer-experience metric summaries.
 Outputs:
-    A quality report dictionary, project-wide HTML report, and relationship and quality exports.
+    A quality report dictionary, four-tab project HTML report, and relationship and quality exports.
 '''
 
 import csv
@@ -15,6 +15,11 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 import pandas as pd
+
+if __package__:
+    from .customer_experience_metrics import render_customer_experience_metrics_report
+else:
+    from customer_experience_metrics import render_customer_experience_metrics_report
 
 
 logger = logging.getLogger(__name__)
@@ -1755,8 +1760,6 @@ def _render_order_level_report(order_level_dataset, order_columns, dataset_link)
     sections = [
         "<h2>Order-Level Analytical Dataset</h2>",
         '<p class="muted">This is the shared starting point for customer-experience metrics and prediction.</p>',
-        '<p class="muted">From this table, we will create two different outputs.</p>',
-        '<ul class="muted"><li>Metrics and descriptive analysis</li><li>Prediction models</li></ul>',
         '<p class="muted">Item and payment records are aggregated separately before joining to avoid multiplying values.</p>',
         f'<p><a href="{html.escape(dataset_link, quote=True)}" download>Download order-level feature CSV</a></p>',
         '<div class="summary">',
@@ -1785,6 +1788,8 @@ def _render_html_report(
     order_level_dataset,
     order_level_dataset_link,
     geolocation_zip_prefixes=None,
+    customer_experience_summary=None,
+    customer_experience_metrics_link=None,
 ):
     '''Renders the quality report as a complete, browser-viewable HTML document.
 
@@ -1794,6 +1799,8 @@ def _render_html_report(
         order_level_dataset: One-row-per-order analytical DataFrame.
         order_level_dataset_link: Relative path from the HTML report to the dataset CSV.
         geolocation_zip_prefixes: Optional set of ZIP prefixes from the geolocation lookup.
+        customer_experience_summary: Optional list of overall experience metric results.
+        customer_experience_metrics_link: Optional relative path to the metrics CSV.
 
     Returns:
         A complete HTML document as a string.
@@ -1865,6 +1872,9 @@ def _render_html_report(
         '<button id="order-level-tab" class="tab-button" type="button" role="tab" '
         'aria-selected="false" aria-controls="order-level-panel" '
         'onclick="showReportTab(\'order-level-panel\', this)">Order-Level Dataset</button>',
+        '<button id="customer-metrics-tab" class="tab-button" type="button" role="tab" '
+        'aria-selected="false" aria-controls="customer-metrics-panel" '
+        'onclick="showReportTab(\'customer-metrics-panel\', this)">Customer Experience Metrics</button>',
         "</div>",
         '<section id="relationships-panel" class="tab-panel" role="tabpanel" '
         'aria-labelledby="relationships-tab">',
@@ -1952,7 +1962,7 @@ def _render_html_report(
     sections.append("<h2>Metric readiness</h2>")
     sections.append(
         '<p class="muted">Completeness is the share of eligible records with required values present and parseable. '
-        "It does not certify value validity; review the findings before analysis.</p>"
+        "It does not certify value validity.</p>"
     )
     metric_rows = [
         [
@@ -2068,7 +2078,7 @@ def _render_html_report(
             )
         sections.append("</section>")
 
-    # Close the quality panel, add the order-level tab, and enable tab switching.
+    # Close the quality panel, then add the analytical tabs and tab switching.
     sections.extend(
         [
             "</section>",
@@ -2078,6 +2088,13 @@ def _render_html_report(
                 order_level_dataset,
                 datasets["orders"].columns,
                 order_level_dataset_link,
+            ),
+            "</section>",
+            '<section id="customer-metrics-panel" class="tab-panel" role="tabpanel" '
+            'aria-labelledby="customer-metrics-tab" hidden>',
+            render_customer_experience_metrics_report(
+                customer_experience_summary or [],
+                customer_experience_metrics_link or "",
             ),
             "</section>",
             """<script>
@@ -2273,8 +2290,10 @@ def write_cleaning_report(
     order_level_dataset,
     order_level_dataset_path,
     geolocation_zip_prefixes=None,
+    customer_experience_summary=None,
+    customer_experience_metrics_path=None,
 ):
-    '''Writes project-wide HTML and organized relationship and quality report outputs.
+    '''Writes the project HTML report and organized relationship and quality outputs.
 
     Args:
         report: Quality report dictionary produced by build_cleaning_report.
@@ -2283,6 +2302,8 @@ def write_cleaning_report(
         order_level_dataset: One-row-per-order analytical DataFrame.
         order_level_dataset_path: Path where the order-level CSV is written.
         geolocation_zip_prefixes: Optional set of ZIP prefixes for the relationship overview.
+        customer_experience_summary: Optional metric results for the customer-experience tab.
+        customer_experience_metrics_path: Optional path where the order-level metrics CSV is written.
 
     Returns:
         A tuple containing JSON, text, HTML, quality CSV, check-specific CSV, and
@@ -2303,6 +2324,11 @@ def write_cleaning_report(
     order_level_dataset_link = Path(
         os.path.relpath(order_level_dataset_path, reports_dir)
     ).as_posix()
+    customer_experience_metrics_link = (
+        Path(os.path.relpath(customer_experience_metrics_path, reports_dir)).as_posix()
+        if customer_experience_metrics_path is not None
+        else ""
+    )
     csv_path = quality_dir / "data_quality_findings.csv"
     check_csv_paths = {
         "duplicate_primary_key": quality_dir / "duplicate_primary_key.csv",
@@ -2428,6 +2454,8 @@ def write_cleaning_report(
             order_level_dataset,
             order_level_dataset_link,
             geolocation_zip_prefixes,
+            customer_experience_summary,
+            customer_experience_metrics_link,
         ),
         encoding="utf-8",
     )
