@@ -1754,7 +1754,10 @@ def _render_order_level_report(order_level_dataset, order_columns, dataset_link)
     )
     sections = [
         "<h2>Order-Level Analytical Dataset</h2>",
-        '<p class="muted">One row per order. Item and payment records are aggregated separately before joining to avoid multiplying values.</p>',
+        '<p class="muted">This is the shared starting point for customer-experience metrics and prediction.</p>',
+        '<p class="muted">From this table, we will create two different outputs.</p>',
+        '<ul class="muted"><li>Metrics and descriptive analysis</li><li>Prediction models</li></ul>',
+        '<p class="muted">Item and payment records are aggregated separately before joining to avoid multiplying values.</p>',
         f'<p><a href="{html.escape(dataset_link, quote=True)}" download>Download order-level feature CSV</a></p>',
         '<div class="summary">',
         f'<div class="card">Orders<strong>{len(order_level_dataset):,}</strong></div>',
@@ -1771,7 +1774,7 @@ def _render_order_level_report(order_level_dataset, order_columns, dataset_link)
         "</div>",
         "<h3>Derived feature definitions</h3>",
         _html_table(["Feature", "Definition"], feature_rows),
-        '<p class="muted">For orders with multiple reviews, the latest is selected by creation date, then answer timestamp, then original source-row order. Because review fields reveal the outcome or information recorded after the prediction point, we should leave them out of predictors when predicting review score.</p>',
+        '<p class="muted">For orders with multiple reviews, the latest is selected by creation date, then answer timestamp, then original source-row order.</p>',
     ]
     return "".join(sections)
 

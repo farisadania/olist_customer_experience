@@ -1,5 +1,5 @@
 DATA RELATIONSHIP AND QUALITY REPORT
-Generated (UTC): 2026-12-02T21:18:24.988984+00:00
+Generated (UTC): 2026-12-03T12:16:22.793914+00:00
 Source directory: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
 Datasets: 8
 Total rows: 550,759

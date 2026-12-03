@@ -21,7 +21,7 @@ else:
 logger = logging.getLogger(__name__)
 
 # Configure a file log for this processing run.
-logging.basicConfig(filename='customer_experience_pipeline.log', level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(filename='logger.log', level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger.info("===================== Running Customer Experience Pipeline =====================")
 
 # Download the complete dataset folder from KaggleHub.

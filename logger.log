@@ -1,0 +1,607 @@
+2026-12-03 10:44:43,264 - INFO - ===================== Running Customer Experience Pipeline =====================
+2026-12-03 10:44:45,989 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-03 10:44:45,991 - INFO - Dataset directory: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-03 10:44:45,991 - INFO - Loading dataset file olist_orders_dataset.csv.
+2026-12-03 10:44:46,471 - INFO - Loading dataset file olist_order_items_dataset.csv.
+2026-12-03 10:44:46,761 - INFO - Loading dataset file olist_order_payments_dataset.csv.
+2026-12-03 10:44:46,954 - INFO - Loading dataset file olist_order_reviews_dataset.csv.
+2026-12-03 10:44:47,601 - INFO - Loading dataset file olist_customers_dataset.csv.
+2026-12-03 10:44:48,064 - INFO - Loading dataset file olist_products_dataset.csv.
+2026-12-03 10:44:48,223 - INFO - Loading dataset file olist_sellers_dataset.csv.
+2026-12-03 10:44:48,282 - INFO - Loading dataset file product_category_name_translation.csv.
+2026-12-03 10:47:42,962 - INFO - ===================== Running Customer Experience Pipeline =====================
+2026-12-03 10:47:44,679 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-03 10:47:44,680 - INFO - Loading dataset file olist_orders_dataset.csv.
+2026-12-03 10:47:45,208 - INFO - Loading dataset file olist_order_items_dataset.csv.
+2026-12-03 10:47:45,610 - INFO - Loading dataset file olist_order_payments_dataset.csv.
+2026-12-03 10:47:45,817 - INFO - Loading dataset file olist_order_reviews_dataset.csv.
+2026-12-03 10:47:46,299 - INFO - Loading dataset file olist_customers_dataset.csv.
+2026-12-03 10:47:46,485 - INFO - Loading dataset file olist_products_dataset.csv.
+2026-12-03 10:47:46,543 - INFO - Loading dataset file olist_sellers_dataset.csv.
+2026-12-03 10:47:46,553 - INFO - Loading dataset file product_category_name_translation.csv.
+2026-12-03 10:48:29,754 - INFO - Building the data quality report for 8 datasets.
+2026-12-03 10:50:43,368 - INFO - ===================== Running Customer Experience Pipeline =====================
+2026-12-03 10:50:44,696 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-03 10:50:44,697 - INFO - Loading dataset file olist_orders_dataset.csv.
+2026-12-03 10:50:45,327 - INFO - Loading dataset file olist_order_items_dataset.csv.
+2026-12-03 10:50:45,678 - INFO - Loading dataset file olist_order_payments_dataset.csv.
+2026-12-03 10:50:45,853 - INFO - Loading dataset file olist_order_reviews_dataset.csv.
+2026-12-03 10:50:46,173 - INFO - Loading dataset file olist_customers_dataset.csv.
+2026-12-03 10:50:46,356 - INFO - Loading dataset file olist_products_dataset.csv.
+2026-12-03 10:50:46,412 - INFO - Loading dataset file olist_sellers_dataset.csv.
+2026-12-03 10:50:46,421 - INFO - Loading dataset file product_category_name_translation.csv.
+2026-12-03 10:50:52,428 - INFO - Building the data quality report for 8 datasets.
+2026-12-03 10:51:39,283 - INFO - Profiling column order_id.
+2026-12-03 10:57:52,732 - INFO - Profiling column customer_id.
+2026-12-03 10:57:52,801 - INFO - Profiling column order_status.
+2026-12-03 10:57:52,849 - INFO - Profiling column order_purchase_timestamp.
+2026-12-03 10:57:52,899 - INFO - Profiling column order_approved_at.
+2026-12-03 10:57:52,952 - INFO - Profiling column order_delivered_carrier_date.
+2026-12-03 10:57:53,001 - INFO - Profiling column order_delivered_customer_date.
+2026-12-03 10:57:53,057 - INFO - Profiling column order_estimated_delivery_date.
+2026-12-03 11:02:22,294 - INFO - ===================== Running Customer Experience Pipeline =====================
+2026-12-03 11:02:23,986 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-03 11:02:23,987 - INFO - Loading dataset file olist_orders_dataset.csv.
+2026-12-03 11:02:24,519 - INFO - Loading dataset file olist_order_items_dataset.csv.
+2026-12-03 11:02:24,872 - INFO - Loading dataset file olist_order_payments_dataset.csv.
+2026-12-03 11:02:25,072 - INFO - Loading dataset file olist_order_reviews_dataset.csv.
+2026-12-03 11:02:25,522 - INFO - Loading dataset file olist_customers_dataset.csv.
+2026-12-03 11:02:25,811 - INFO - Loading dataset file olist_products_dataset.csv.
+2026-12-03 11:02:25,914 - INFO - Loading dataset file olist_sellers_dataset.csv.
+2026-12-03 11:02:25,929 - INFO - Loading dataset file product_category_name_translation.csv.
+2026-12-03 11:02:26,486 - INFO - Building the data quality report for 8 datasets.
+2026-12-03 11:02:26,487 - INFO - Profiling column order_id.
+2026-12-03 11:02:26,523 - INFO - Profiling column customer_id.
+2026-12-03 11:02:26,559 - INFO - Profiling column order_status.
+2026-12-03 11:02:26,589 - INFO - Profiling column order_purchase_timestamp.
+2026-12-03 11:02:26,624 - INFO - Profiling column order_approved_at.
+2026-12-03 11:02:26,661 - INFO - Profiling column order_delivered_carrier_date.
+2026-12-03 11:02:26,695 - INFO - Profiling column order_delivered_customer_date.
+2026-12-03 11:02:26,735 - INFO - Profiling column order_estimated_delivery_date.
+2026-12-03 11:02:27,420 - INFO - Finding row positions for affected records.
+2026-12-03 11:02:27,421 - INFO - Adding warning issue for orders: missing_timestamp_values (160 rows).
+2026-12-03 11:02:27,421 - INFO - Describing missing_timestamp_values finding for orders.
+2026-12-03 11:02:27,495 - INFO - Finding row positions for affected records.
+2026-12-03 11:02:27,495 - INFO - Adding warning issue for orders: missing_timestamp_values (1783 rows).
+2026-12-03 11:02:27,495 - INFO - Describing missing_timestamp_values finding for orders.
+2026-12-03 11:02:27,598 - INFO - Finding row positions for affected records.
+2026-12-03 11:02:27,599 - INFO - Adding warning issue for orders: missing_timestamp_values (2965 rows).
+2026-12-03 11:02:27,599 - INFO - Describing missing_timestamp_values finding for orders.
+2026-12-03 11:02:28,014 - INFO - Profiling column order_id.
+2026-12-03 11:02:28,088 - INFO - Profiling column order_item_id.
+2026-12-03 11:02:28,114 - INFO - Profiling column product_id.
+2026-12-03 11:02:28,150 - INFO - Profiling column seller_id.
+2026-12-03 11:02:28,173 - INFO - Profiling column shipping_limit_date.
+2026-12-03 11:02:28,205 - INFO - Profiling column price.
+2026-12-03 11:02:28,224 - INFO - Profiling column freight_value.
+2026-12-03 11:02:28,487 - INFO - Profiling column order_id.
+2026-12-03 11:02:28,541 - INFO - Profiling column payment_sequential.
+2026-12-03 11:02:28,553 - INFO - Profiling column payment_type.
+2026-12-03 11:02:28,587 - INFO - Profiling column payment_installments.
+2026-12-03 11:02:28,596 - INFO - Profiling column payment_value.
+2026-12-03 11:02:28,762 - INFO - Profiling column review_id.
+2026-12-03 11:02:28,818 - INFO - Profiling column order_id.
+2026-12-03 11:02:28,869 - INFO - Profiling column review_score.
+2026-12-03 11:02:28,880 - INFO - Profiling column review_comment_title.
+2026-12-03 11:02:28,893 - INFO - Profiling column review_comment_message.
+2026-12-03 11:02:28,919 - INFO - Profiling column review_creation_date.
+2026-12-03 11:02:28,942 - INFO - Profiling column review_answer_timestamp.
+2026-12-03 11:02:29,336 - INFO - Finding row positions for affected records.
+2026-12-03 11:02:29,336 - INFO - Adding error issue for reviews: duplicate_primary_key (1603 rows).
+2026-12-03 11:02:29,337 - INFO - Describing duplicate_primary_key finding for reviews.
+2026-12-03 11:02:29,662 - INFO - Profiling column customer_id.
+2026-12-03 11:02:29,728 - INFO - Profiling column customer_unique_id.
+2026-12-03 11:02:29,822 - INFO - Profiling column customer_zip_code_prefix.
+2026-12-03 11:02:29,849 - INFO - Profiling column customer_city.
+2026-12-03 11:02:29,890 - INFO - Profiling column customer_state.
+2026-12-03 11:02:30,214 - INFO - Profiling column product_id.
+2026-12-03 11:02:30,229 - INFO - Profiling column product_category_name.
+2026-12-03 11:02:30,232 - INFO - Profiling column product_name_lenght.
+2026-12-03 11:02:30,242 - INFO - Profiling column product_description_lenght.
+2026-12-03 11:02:30,249 - INFO - Profiling column product_photos_qty.
+2026-12-03 11:02:30,258 - INFO - Profiling column product_weight_g.
+2026-12-03 11:02:30,264 - INFO - Profiling column product_length_cm.
+2026-12-03 11:02:30,273 - INFO - Profiling column product_height_cm.
+2026-12-03 11:02:30,279 - INFO - Profiling column product_width_cm.
+2026-12-03 11:02:30,333 - INFO - Profiling column seller_id.
+2026-12-03 11:02:30,336 - INFO - Profiling column seller_zip_code_prefix.
+2026-12-03 11:02:30,340 - INFO - Profiling column seller_city.
+2026-12-03 11:02:30,342 - INFO - Profiling column seller_state.
+2026-12-03 11:02:30,356 - INFO - Profiling column product_category_name.
+2026-12-03 11:02:30,358 - INFO - Profiling column product_category_name_english.
+2026-12-03 11:02:30,730 - INFO - Finding row positions for affected records.
+2026-12-03 11:02:30,731 - INFO - Adding warning issue for orders: delivered_orders_without_valid_review_score (646 rows).
+2026-12-03 11:02:30,731 - INFO - Describing delivered_orders_without_valid_review_score finding for orders.
+2026-12-03 11:02:31,156 - INFO - Finding row positions for affected records.
+2026-12-03 11:02:31,156 - INFO - Adding warning issue for products: unmatched_foreign_key (13 rows).
+2026-12-03 11:02:31,157 - INFO - Describing unmatched_foreign_key finding for products.
+2026-12-03 11:02:31,233 - INFO - Finding row positions for affected records.
+2026-12-03 11:02:31,233 - INFO - Adding warning issue for orders: timestamp_order_violation (1359 rows).
+2026-12-03 11:02:31,234 - INFO - Describing timestamp_order_violation finding for orders.
+2026-12-03 11:02:31,270 - INFO - Finding row positions for affected records.
+2026-12-03 11:02:31,271 - INFO - Adding warning issue for orders: timestamp_order_violation (23 rows).
+2026-12-03 11:02:31,271 - INFO - Describing timestamp_order_violation finding for orders.
+2026-12-03 11:02:31,308 - INFO - Finding row positions for affected records.
+2026-12-03 11:02:31,309 - INFO - Adding warning issue for orders: delivery_duration_out_of_range (77 rows).
+2026-12-03 11:02:31,309 - INFO - Describing delivery_duration_out_of_range finding for orders.
+2026-12-03 11:02:31,311 - INFO - Checking source completeness for customer-experience metrics.
+2026-12-03 11:02:31,313 - INFO - Reading column order_id for metric readiness.
+2026-12-03 11:02:31,314 - INFO - Reading column order_status for metric readiness.
+2026-12-03 11:02:31,649 - INFO - Reading column order_purchase_timestamp for metric readiness.
+2026-12-03 11:02:31,715 - INFO - Reading column order_delivered_customer_date for metric readiness.
+2026-12-03 11:02:31,798 - INFO - Reading column order_estimated_delivery_date for metric readiness.
+2026-12-03 11:02:31,908 - INFO - Reading column order_id for metric readiness.
+2026-12-03 11:02:31,909 - INFO - Reading column review_score for metric readiness.
+2026-12-03 11:02:32,022 - INFO - Reading column order_id for metric readiness.
+2026-12-03 11:02:32,022 - INFO - Reading column price for metric readiness.
+2026-12-03 11:02:32,024 - INFO - Reading column freight_value for metric readiness.
+2026-12-03 11:03:16,214 - INFO - Reading column customer_id for metric readiness.
+2026-12-03 11:03:16,215 - INFO - Reading column customer_id for metric readiness.
+2026-12-03 11:03:16,216 - INFO - Reading column customer_unique_id for metric readiness.
+2026-12-03 11:03:16,405 - INFO - Summarizing data completeness for Low-review rate.
+2026-12-03 11:03:16,405 - INFO - Summarizing data completeness for Average review score.
+2026-12-03 11:03:16,405 - INFO - Summarizing data completeness for On-time delivery rate.
+2026-12-03 11:03:16,407 - INFO - Summarizing data completeness for Late-delivery rate.
+2026-12-03 11:03:16,407 - INFO - Summarizing data completeness for Cancellation rate.
+2026-12-03 11:03:16,407 - INFO - Summarizing data completeness for Average delivery delay.
+2026-12-03 11:03:16,408 - INFO - Summarizing data completeness for Delivery time from purchase to arrival.
+2026-12-03 11:03:16,408 - INFO - Summarizing data completeness for Freight value share of order value.
+2026-12-03 11:03:16,408 - INFO - Summarizing data completeness for Repeat-order rate.
+2026-12-03 11:03:16,482 - INFO - Running build_order_level_dataset.
+2026-12-03 11:14:30,126 - INFO - Building the order-level analytical dataset.
+2026-12-03 11:54:39,804 - INFO - ===================== Running Customer Experience Pipeline =====================
+2026-12-03 11:54:41,534 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-03 11:54:41,535 - INFO - Loading dataset file olist_orders_dataset.csv.
+2026-12-03 11:54:42,248 - INFO - Loading dataset file olist_order_items_dataset.csv.
+2026-12-03 11:54:42,585 - INFO - Loading dataset file olist_order_payments_dataset.csv.
+2026-12-03 11:54:42,699 - INFO - Loading dataset file olist_order_reviews_dataset.csv.
+2026-12-03 11:54:43,058 - INFO - Loading dataset file olist_customers_dataset.csv.
+2026-12-03 11:54:43,225 - INFO - Loading dataset file olist_products_dataset.csv.
+2026-12-03 11:54:43,290 - INFO - Loading dataset file olist_sellers_dataset.csv.
+2026-12-03 11:54:43,299 - INFO - Loading dataset file product_category_name_translation.csv.
+2026-12-03 11:54:43,988 - INFO - Building the data quality report for 8 datasets.
+2026-12-03 11:54:43,990 - INFO - Profiling column order_id.
+2026-12-03 11:54:44,036 - INFO - Profiling column customer_id.
+2026-12-03 11:54:44,105 - INFO - Profiling column order_status.
+2026-12-03 11:54:44,150 - INFO - Profiling column order_purchase_timestamp.
+2026-12-03 11:54:44,193 - INFO - Profiling column order_approved_at.
+2026-12-03 11:54:44,233 - INFO - Profiling column order_delivered_carrier_date.
+2026-12-03 11:54:44,275 - INFO - Profiling column order_delivered_customer_date.
+2026-12-03 11:54:44,332 - INFO - Profiling column order_estimated_delivery_date.
+2026-12-03 11:54:45,776 - INFO - Finding row positions for affected records.
+2026-12-03 11:54:45,776 - INFO - Adding warning issue for orders: missing_timestamp_values (160 rows).
+2026-12-03 11:54:45,776 - INFO - Describing missing_timestamp_values finding for orders.
+2026-12-03 11:54:46,051 - INFO - Finding row positions for affected records.
+2026-12-03 11:54:46,053 - INFO - Adding warning issue for orders: missing_timestamp_values (1783 rows).
+2026-12-03 11:54:46,053 - INFO - Describing missing_timestamp_values finding for orders.
+2026-12-03 11:54:46,263 - INFO - Finding row positions for affected records.
+2026-12-03 11:54:46,267 - INFO - Adding warning issue for orders: missing_timestamp_values (2965 rows).
+2026-12-03 11:54:46,267 - INFO - Describing missing_timestamp_values finding for orders.
+2026-12-03 11:54:46,552 - INFO - Profiling column order_id.
+2026-12-03 11:54:46,627 - INFO - Profiling column order_item_id.
+2026-12-03 11:54:46,644 - INFO - Profiling column product_id.
+2026-12-03 11:54:46,708 - INFO - Profiling column seller_id.
+2026-12-03 11:54:46,758 - INFO - Profiling column shipping_limit_date.
+2026-12-03 11:54:46,820 - INFO - Profiling column price.
+2026-12-03 11:54:46,883 - INFO - Profiling column freight_value.
+2026-12-03 11:54:47,386 - INFO - Profiling column order_id.
+2026-12-03 11:54:47,451 - INFO - Profiling column payment_sequential.
+2026-12-03 11:54:47,467 - INFO - Profiling column payment_type.
+2026-12-03 11:54:47,522 - INFO - Profiling column payment_installments.
+2026-12-03 11:54:47,539 - INFO - Profiling column payment_value.
+2026-12-03 11:54:47,777 - INFO - Profiling column review_id.
+2026-12-03 11:54:47,844 - INFO - Profiling column order_id.
+2026-12-03 11:54:47,908 - INFO - Profiling column review_score.
+2026-12-03 11:54:47,920 - INFO - Profiling column review_comment_title.
+2026-12-03 11:54:47,940 - INFO - Profiling column review_comment_message.
+2026-12-03 11:54:47,978 - INFO - Profiling column review_creation_date.
+2026-12-03 11:54:48,010 - INFO - Profiling column review_answer_timestamp.
+2026-12-03 11:54:48,420 - INFO - Finding row positions for affected records.
+2026-12-03 11:54:48,421 - INFO - Adding error issue for reviews: duplicate_primary_key (1603 rows).
+2026-12-03 11:54:48,421 - INFO - Describing duplicate_primary_key finding for reviews.
+2026-12-03 11:54:48,741 - INFO - Profiling column customer_id.
+2026-12-03 11:54:48,797 - INFO - Profiling column customer_unique_id.
+2026-12-03 11:54:48,860 - INFO - Profiling column customer_zip_code_prefix.
+2026-12-03 11:54:48,873 - INFO - Profiling column customer_city.
+2026-12-03 11:54:48,895 - INFO - Profiling column customer_state.
+2026-12-03 11:54:49,163 - INFO - Profiling column product_id.
+2026-12-03 11:54:49,184 - INFO - Profiling column product_category_name.
+2026-12-03 11:54:49,189 - INFO - Profiling column product_name_lenght.
+2026-12-03 11:54:49,195 - INFO - Profiling column product_description_lenght.
+2026-12-03 11:54:49,203 - INFO - Profiling column product_photos_qty.
+2026-12-03 11:54:49,211 - INFO - Profiling column product_weight_g.
+2026-12-03 11:54:49,222 - INFO - Profiling column product_length_cm.
+2026-12-03 11:54:49,228 - INFO - Profiling column product_height_cm.
+2026-12-03 11:54:49,236 - INFO - Profiling column product_width_cm.
+2026-12-03 11:54:49,309 - INFO - Profiling column seller_id.
+2026-12-03 11:54:49,311 - INFO - Profiling column seller_zip_code_prefix.
+2026-12-03 11:54:49,314 - INFO - Profiling column seller_city.
+2026-12-03 11:54:49,322 - INFO - Profiling column seller_state.
+2026-12-03 11:54:49,335 - INFO - Profiling column product_category_name.
+2026-12-03 11:54:49,336 - INFO - Profiling column product_category_name_english.
+2026-12-03 11:54:49,699 - INFO - Finding row positions for affected records.
+2026-12-03 11:54:49,700 - INFO - Adding warning issue for orders: delivered_orders_without_valid_review_score (646 rows).
+2026-12-03 11:54:49,700 - INFO - Describing delivered_orders_without_valid_review_score finding for orders.
+2026-12-03 11:54:50,308 - INFO - Finding row positions for affected records.
+2026-12-03 11:54:50,308 - INFO - Adding warning issue for products: unmatched_foreign_key (13 rows).
+2026-12-03 11:54:50,308 - INFO - Describing unmatched_foreign_key finding for products.
+2026-12-03 11:54:50,336 - INFO - Finding row positions for affected records.
+2026-12-03 11:54:50,337 - INFO - Adding warning issue for orders: timestamp_order_violation (1359 rows).
+2026-12-03 11:54:50,337 - INFO - Describing timestamp_order_violation finding for orders.
+2026-12-03 11:54:50,346 - INFO - Finding row positions for affected records.
+2026-12-03 11:54:50,346 - INFO - Adding warning issue for orders: timestamp_order_violation (23 rows).
+2026-12-03 11:54:50,346 - INFO - Describing timestamp_order_violation finding for orders.
+2026-12-03 11:54:50,363 - INFO - Finding row positions for affected records.
+2026-12-03 11:54:50,364 - INFO - Adding warning issue for orders: delivery_duration_out_of_range (77 rows).
+2026-12-03 11:54:50,364 - INFO - Describing delivery_duration_out_of_range finding for orders.
+2026-12-03 11:54:50,364 - INFO - Checking source completeness for customer-experience metrics.
+2026-12-03 11:54:50,365 - INFO - Reading column order_id for metric readiness.
+2026-12-03 11:54:50,365 - INFO - Reading column order_status for metric readiness.
+2026-12-03 11:54:50,464 - INFO - Reading column order_purchase_timestamp for metric readiness.
+2026-12-03 11:54:50,531 - INFO - Reading column order_delivered_customer_date for metric readiness.
+2026-12-03 11:54:50,598 - INFO - Reading column order_estimated_delivery_date for metric readiness.
+2026-12-03 11:54:50,729 - INFO - Reading column order_id for metric readiness.
+2026-12-03 11:54:50,729 - INFO - Reading column review_score for metric readiness.
+2026-12-03 11:54:50,828 - INFO - Reading column order_id for metric readiness.
+2026-12-03 11:54:50,828 - INFO - Reading column price for metric readiness.
+2026-12-03 11:54:50,829 - INFO - Reading column freight_value for metric readiness.
+2026-12-03 11:55:19,042 - INFO - Reading column customer_id for metric readiness.
+2026-12-03 11:55:19,043 - INFO - Reading column customer_id for metric readiness.
+2026-12-03 11:55:19,043 - INFO - Reading column customer_unique_id for metric readiness.
+2026-12-03 11:55:19,297 - INFO - Summarizing data completeness for Low-review rate.
+2026-12-03 11:55:19,298 - INFO - Summarizing data completeness for Average review score.
+2026-12-03 11:55:19,298 - INFO - Summarizing data completeness for On-time delivery rate.
+2026-12-03 11:55:19,298 - INFO - Summarizing data completeness for Late-delivery rate.
+2026-12-03 11:55:19,298 - INFO - Summarizing data completeness for Cancellation rate.
+2026-12-03 11:55:19,298 - INFO - Summarizing data completeness for Average delivery delay.
+2026-12-03 11:55:19,299 - INFO - Summarizing data completeness for Delivery time from purchase to arrival.
+2026-12-03 11:55:19,299 - INFO - Summarizing data completeness for Freight value share of order value.
+2026-12-03 11:55:19,299 - INFO - Summarizing data completeness for Repeat-order rate.
+2026-12-03 11:55:19,414 - INFO - Running build_order_level_dataset.
+2026-12-03 11:55:19,414 - INFO - Building the order-level analytical dataset.
+2026-12-03 11:55:19,414 - INFO - Running _require_columns.
+2026-12-03 11:55:19,414 - INFO - Checking for required tables and columns.
+2026-12-03 11:55:19,422 - INFO - Running _require_unique_key.
+2026-12-03 11:55:19,422 - INFO - Checking uniqueness of orders.order_id.
+2026-12-03 11:55:19,482 - INFO - Running _require_unique_key.
+2026-12-03 11:55:19,482 - INFO - Checking uniqueness of customers.customer_id.
+2026-12-03 11:55:19,553 - INFO - Running _require_unique_key.
+2026-12-03 11:55:19,553 - INFO - Checking uniqueness of products.product_id.
+2026-12-03 11:55:19,569 - INFO - Running _require_unique_key.
+2026-12-03 11:55:19,569 - INFO - Checking uniqueness of category_translation.product_category_name.
+2026-12-03 11:55:19,593 - INFO - Running _aggregate_items.
+2026-12-03 11:55:19,593 - INFO - Aggregating item-level features.
+2026-12-03 11:55:48,631 - INFO - Running _aggregate_payments.
+2026-12-03 11:55:48,632 - INFO - Aggregating payment-level features.
+2026-12-03 11:56:17,303 - INFO - Running _aggregate_main_category.
+2026-12-03 11:56:17,303 - INFO - Aggregating main product categories.
+2026-12-03 11:56:34,242 - INFO - Running _select_latest_reviews.
+2026-12-03 11:56:34,242 - INFO - Selecting the latest review for each order.
+2026-12-03 11:56:41,553 - INFO - Order-level feature dataset written to C:\Users\user\Documents\GitHub\olist_customer_experience\data\processed\order_level_features.csv (99,441 orders).
+2026-12-03 11:56:41,556 - INFO - Writing project reports to C:\Users\user\Documents\GitHub\olist_customer_experience\reports.
+2026-12-03 11:56:41,563 - INFO - Writing relationship CSV exports to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_relationships.
+2026-12-03 11:56:41,565 - INFO - Summarizing dataset relationships.
+2026-12-03 11:56:41,566 - INFO - Checking required relationship columns.
+2026-12-03 11:56:42,959 - INFO - Checking required relationship columns.
+2026-12-03 11:56:43,267 - INFO - Checking required relationship columns.
+2026-12-03 11:56:43,327 - INFO - Checking required relationship columns.
+2026-12-03 11:56:43,510 - INFO - Checking required relationship columns.
+2026-12-03 11:56:43,586 - INFO - Checking required relationship columns.
+2026-12-03 11:56:44,030 - INFO - Checking required relationship columns.
+2026-12-03 11:56:44,657 - INFO - Checking required relationship columns.
+2026-12-03 11:56:44,701 - INFO - Calculating relationship match coverage.
+2026-12-03 11:56:44,701 - INFO - Checking required relationship columns.
+2026-12-03 11:56:44,804 - INFO - Checking required relationship columns.
+2026-12-03 11:56:44,869 - INFO - Checking required relationship columns.
+2026-12-03 11:56:44,876 - INFO - Checking required relationship columns.
+2026-12-03 11:56:44,962 - INFO - Checking required relationship columns.
+2026-12-03 11:56:45,128 - INFO - Checking required relationship columns.
+2026-12-03 11:56:45,149 - INFO - Formatting example for missing_timestamp_values finding.
+2026-12-03 11:56:45,149 - INFO - Formatting example for missing_timestamp_values finding.
+2026-12-03 11:56:45,150 - INFO - Formatting example for missing_timestamp_values finding.
+2026-12-03 11:56:45,150 - INFO - Formatting example for duplicate_primary_key finding.
+2026-12-03 11:56:45,151 - INFO - Formatting example for delivered_orders_without_valid_review_score finding.
+2026-12-03 11:56:45,151 - INFO - Formatting example for unmatched_foreign_key finding.
+2026-12-03 11:56:45,151 - INFO - Formatting example for timestamp_order_violation finding.
+2026-12-03 11:56:45,151 - INFO - Formatting example for timestamp_order_violation finding.
+2026-12-03 11:56:45,151 - INFO - Formatting example for delivery_duration_out_of_range finding.
+2026-12-03 11:56:45,152 - INFO - Rendering the combined project HTML report.
+2026-12-03 11:56:45,153 - INFO - Rendering the dataset relationship report.
+2026-12-03 11:56:45,153 - INFO - Rendering the dataset relationship diagram.
+2026-12-03 11:56:45,153 - INFO - Rendering relationship coverage.
+2026-12-03 11:56:45,153 - INFO - Calculating relationship match coverage.
+2026-12-03 11:56:45,153 - INFO - Checking required relationship columns.
+2026-12-03 11:56:45,230 - INFO - Checking required relationship columns.
+2026-12-03 11:56:45,354 - INFO - Checking required relationship columns.
+2026-12-03 11:56:45,375 - INFO - Checking required relationship columns.
+2026-12-03 11:56:45,551 - INFO - Checking required relationship columns.
+2026-12-03 11:56:45,793 - INFO - Checking required relationship columns.
+2026-12-03 11:56:45,805 - INFO - Summarizing dataset relationships.
+2026-12-03 11:56:45,805 - INFO - Checking required relationship columns.
+2026-12-03 11:56:46,833 - INFO - Checking required relationship columns.
+2026-12-03 11:56:47,192 - INFO - Checking required relationship columns.
+2026-12-03 11:56:47,319 - INFO - Checking required relationship columns.
+2026-12-03 11:56:47,739 - INFO - Checking required relationship columns.
+2026-12-03 11:56:47,907 - INFO - Checking required relationship columns.
+2026-12-03 11:56:48,968 - INFO - Checking required relationship columns.
+2026-12-03 11:56:49,725 - INFO - Checking required relationship columns.
+2026-12-03 11:56:49,756 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,756 - INFO - Formatting HTML description for missing_timestamp_values finding.
+2026-12-03 11:56:49,757 - INFO - Formatting HTML description for missing_timestamp_values finding.
+2026-12-03 11:56:49,757 - INFO - Formatting HTML description for missing_timestamp_values finding.
+2026-12-03 11:56:49,757 - INFO - Formatting HTML description for duplicate_primary_key finding.
+2026-12-03 11:56:49,757 - INFO - Formatting HTML description for delivered_orders_without_valid_review_score finding.
+2026-12-03 11:56:49,757 - INFO - Formatting HTML description for unmatched_foreign_key finding.
+2026-12-03 11:56:49,757 - INFO - Formatting HTML description for timestamp_order_violation finding.
+2026-12-03 11:56:49,757 - INFO - Formatting HTML description for timestamp_order_violation finding.
+2026-12-03 11:56:49,758 - INFO - Formatting HTML description for delivery_duration_out_of_range finding.
+2026-12-03 11:56:49,758 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,758 - INFO - Formatting example for missing_timestamp_values finding.
+2026-12-03 11:56:49,758 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,758 - INFO - Formatting example for missing_timestamp_values finding.
+2026-12-03 11:56:49,759 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,759 - INFO - Formatting example for missing_timestamp_values finding.
+2026-12-03 11:56:49,759 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,759 - INFO - Formatting example for duplicate_primary_key finding.
+2026-12-03 11:56:49,759 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,759 - INFO - Formatting example for delivered_orders_without_valid_review_score finding.
+2026-12-03 11:56:49,760 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,760 - INFO - Formatting example for unmatched_foreign_key finding.
+2026-12-03 11:56:49,760 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,760 - INFO - Formatting example for timestamp_order_violation finding.
+2026-12-03 11:56:49,760 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,761 - INFO - Formatting example for timestamp_order_violation finding.
+2026-12-03 11:56:49,761 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,761 - INFO - Formatting example for delivery_duration_out_of_range finding.
+2026-12-03 11:56:49,761 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,762 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,762 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,762 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,762 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,762 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,763 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,763 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,763 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,763 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,764 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,764 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,764 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,764 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,765 - INFO - Rendering the order-level dataset report.
+2026-12-03 11:56:49,783 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,784 - INFO - Rendering an HTML table.
+2026-12-03 11:56:49,788 - INFO - Writing original duplicate_primary_key finding rows to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\duplicate_primary_key.csv.
+2026-12-03 11:56:49,821 - INFO - Writing original unmatched_foreign_key finding rows to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\unmatched_foreign_key.csv.
+2026-12-03 11:56:49,828 - INFO - Writing original timestamp_order_violation finding rows to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\timestamp_order_violation.csv.
+2026-12-03 11:56:49,864 - INFO - Writing quality findings CSV to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\data_quality_findings.csv.
+2026-12-03 11:56:52,439 - INFO - Data quality reports written to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\data_relationship_and_quality.json, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\data_relationship_and_quality.txt, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\olist_customer_experience_report.html, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\data_quality_findings.csv, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\duplicate_primary_key.csv, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\unmatched_foreign_key.csv, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\timestamp_order_violation.csv, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_relationships\data_relationships.csv, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_relationships\relationship_match_coverage.csv
+2026-12-03 11:56:52,439 - INFO - Quality checks found 1 errors and 8 warnings.
+2026-12-03 11:56:52,440 - INFO - ===================== Customer Experience Pipeline Completed =====================
+2026-12-03 12:16:13,422 - INFO - ===================== Running Customer Experience Pipeline =====================
+2026-12-03 12:16:14,540 - INFO - Path to dataset files: C:\Users\user\.cache\kagglehub\datasets\olistbr\brazilian-ecommerce\versions\2
+2026-12-03 12:16:14,540 - INFO - Loading dataset file olist_orders_dataset.csv.
+2026-12-03 12:16:15,003 - INFO - Loading dataset file olist_order_items_dataset.csv.
+2026-12-03 12:16:15,225 - INFO - Loading dataset file olist_order_payments_dataset.csv.
+2026-12-03 12:16:15,314 - INFO - Loading dataset file olist_order_reviews_dataset.csv.
+2026-12-03 12:16:15,578 - INFO - Loading dataset file olist_customers_dataset.csv.
+2026-12-03 12:16:15,743 - INFO - Loading dataset file olist_products_dataset.csv.
+2026-12-03 12:16:15,805 - INFO - Loading dataset file olist_sellers_dataset.csv.
+2026-12-03 12:16:15,812 - INFO - Loading dataset file product_category_name_translation.csv.
+2026-12-03 12:16:16,273 - INFO - Building the data quality report for 8 datasets.
+2026-12-03 12:16:16,276 - INFO - Profiling column order_id.
+2026-12-03 12:16:16,345 - INFO - Profiling column customer_id.
+2026-12-03 12:16:16,405 - INFO - Profiling column order_status.
+2026-12-03 12:16:16,467 - INFO - Profiling column order_purchase_timestamp.
+2026-12-03 12:16:16,525 - INFO - Profiling column order_approved_at.
+2026-12-03 12:16:16,577 - INFO - Profiling column order_delivered_carrier_date.
+2026-12-03 12:16:16,652 - INFO - Profiling column order_delivered_customer_date.
+2026-12-03 12:16:16,772 - INFO - Profiling column order_estimated_delivery_date.
+2026-12-03 12:16:17,761 - INFO - Finding row positions for affected records.
+2026-12-03 12:16:17,761 - INFO - Adding warning issue for orders: missing_timestamp_values (160 rows).
+2026-12-03 12:16:17,762 - INFO - Describing missing_timestamp_values finding for orders.
+2026-12-03 12:16:17,893 - INFO - Finding row positions for affected records.
+2026-12-03 12:16:17,893 - INFO - Adding warning issue for orders: missing_timestamp_values (1783 rows).
+2026-12-03 12:16:17,894 - INFO - Describing missing_timestamp_values finding for orders.
+2026-12-03 12:16:18,031 - INFO - Finding row positions for affected records.
+2026-12-03 12:16:18,032 - INFO - Adding warning issue for orders: missing_timestamp_values (2965 rows).
+2026-12-03 12:16:18,032 - INFO - Describing missing_timestamp_values finding for orders.
+2026-12-03 12:16:18,207 - INFO - Profiling column order_id.
+2026-12-03 12:16:18,282 - INFO - Profiling column order_item_id.
+2026-12-03 12:16:18,305 - INFO - Profiling column product_id.
+2026-12-03 12:16:18,363 - INFO - Profiling column seller_id.
+2026-12-03 12:16:18,426 - INFO - Profiling column shipping_limit_date.
+2026-12-03 12:16:18,498 - INFO - Profiling column price.
+2026-12-03 12:16:18,532 - INFO - Profiling column freight_value.
+2026-12-03 12:16:18,991 - INFO - Profiling column order_id.
+2026-12-03 12:16:19,089 - INFO - Profiling column payment_sequential.
+2026-12-03 12:16:19,099 - INFO - Profiling column payment_type.
+2026-12-03 12:16:19,149 - INFO - Profiling column payment_installments.
+2026-12-03 12:16:19,171 - INFO - Profiling column payment_value.
+2026-12-03 12:16:19,455 - INFO - Profiling column review_id.
+2026-12-03 12:16:19,557 - INFO - Profiling column order_id.
+2026-12-03 12:16:19,639 - INFO - Profiling column review_score.
+2026-12-03 12:16:19,658 - INFO - Profiling column review_comment_title.
+2026-12-03 12:16:19,668 - INFO - Profiling column review_comment_message.
+2026-12-03 12:16:19,731 - INFO - Profiling column review_creation_date.
+2026-12-03 12:16:19,783 - INFO - Profiling column review_answer_timestamp.
+2026-12-03 12:16:20,423 - INFO - Finding row positions for affected records.
+2026-12-03 12:16:20,423 - INFO - Adding error issue for reviews: duplicate_primary_key (1603 rows).
+2026-12-03 12:16:20,423 - INFO - Describing duplicate_primary_key finding for reviews.
+2026-12-03 12:16:20,812 - INFO - Profiling column customer_id.
+2026-12-03 12:16:20,905 - INFO - Profiling column customer_unique_id.
+2026-12-03 12:16:21,016 - INFO - Profiling column customer_zip_code_prefix.
+2026-12-03 12:16:21,029 - INFO - Profiling column customer_city.
+2026-12-03 12:16:21,057 - INFO - Profiling column customer_state.
+2026-12-03 12:16:21,485 - INFO - Profiling column product_id.
+2026-12-03 12:16:21,507 - INFO - Profiling column product_category_name.
+2026-12-03 12:16:21,511 - INFO - Profiling column product_name_lenght.
+2026-12-03 12:16:21,517 - INFO - Profiling column product_description_lenght.
+2026-12-03 12:16:21,526 - INFO - Profiling column product_photos_qty.
+2026-12-03 12:16:21,532 - INFO - Profiling column product_weight_g.
+2026-12-03 12:16:21,537 - INFO - Profiling column product_length_cm.
+2026-12-03 12:16:21,544 - INFO - Profiling column product_height_cm.
+2026-12-03 12:16:21,551 - INFO - Profiling column product_width_cm.
+2026-12-03 12:16:21,637 - INFO - Profiling column seller_id.
+2026-12-03 12:16:21,641 - INFO - Profiling column seller_zip_code_prefix.
+2026-12-03 12:16:21,644 - INFO - Profiling column seller_city.
+2026-12-03 12:16:21,646 - INFO - Profiling column seller_state.
+2026-12-03 12:16:21,663 - INFO - Profiling column product_category_name.
+2026-12-03 12:16:21,663 - INFO - Profiling column product_category_name_english.
+2026-12-03 12:16:22,077 - INFO - Finding row positions for affected records.
+2026-12-03 12:16:22,077 - INFO - Adding warning issue for orders: delivered_orders_without_valid_review_score (646 rows).
+2026-12-03 12:16:22,077 - INFO - Describing delivered_orders_without_valid_review_score finding for orders.
+2026-12-03 12:16:22,737 - INFO - Finding row positions for affected records.
+2026-12-03 12:16:22,737 - INFO - Adding warning issue for products: unmatched_foreign_key (13 rows).
+2026-12-03 12:16:22,737 - INFO - Describing unmatched_foreign_key finding for products.
+2026-12-03 12:16:22,762 - INFO - Finding row positions for affected records.
+2026-12-03 12:16:22,763 - INFO - Adding warning issue for orders: timestamp_order_violation (1359 rows).
+2026-12-03 12:16:22,763 - INFO - Describing timestamp_order_violation finding for orders.
+2026-12-03 12:16:22,770 - INFO - Finding row positions for affected records.
+2026-12-03 12:16:22,771 - INFO - Adding warning issue for orders: timestamp_order_violation (23 rows).
+2026-12-03 12:16:22,771 - INFO - Describing timestamp_order_violation finding for orders.
+2026-12-03 12:16:22,793 - INFO - Finding row positions for affected records.
+2026-12-03 12:16:22,793 - INFO - Adding warning issue for orders: delivery_duration_out_of_range (77 rows).
+2026-12-03 12:16:22,793 - INFO - Describing delivery_duration_out_of_range finding for orders.
+2026-12-03 12:16:22,794 - INFO - Checking source completeness for customer-experience metrics.
+2026-12-03 12:16:22,797 - INFO - Reading column order_id for metric readiness.
+2026-12-03 12:16:22,797 - INFO - Reading column order_status for metric readiness.
+2026-12-03 12:16:22,927 - INFO - Reading column order_purchase_timestamp for metric readiness.
+2026-12-03 12:16:23,010 - INFO - Reading column order_delivered_customer_date for metric readiness.
+2026-12-03 12:16:23,091 - INFO - Reading column order_estimated_delivery_date for metric readiness.
+2026-12-03 12:16:23,199 - INFO - Reading column order_id for metric readiness.
+2026-12-03 12:16:23,200 - INFO - Reading column review_score for metric readiness.
+2026-12-03 12:16:23,296 - INFO - Reading column order_id for metric readiness.
+2026-12-03 12:16:23,296 - INFO - Reading column price for metric readiness.
+2026-12-03 12:16:23,297 - INFO - Reading column freight_value for metric readiness.
+2026-12-03 12:16:35,866 - INFO - Reading column customer_id for metric readiness.
+2026-12-03 12:16:35,867 - INFO - Reading column customer_id for metric readiness.
+2026-12-03 12:16:35,867 - INFO - Reading column customer_unique_id for metric readiness.
+2026-12-03 12:16:35,997 - INFO - Summarizing data completeness for Low-review rate.
+2026-12-03 12:16:35,997 - INFO - Summarizing data completeness for Average review score.
+2026-12-03 12:16:35,997 - INFO - Summarizing data completeness for On-time delivery rate.
+2026-12-03 12:16:35,997 - INFO - Summarizing data completeness for Late-delivery rate.
+2026-12-03 12:16:35,997 - INFO - Summarizing data completeness for Cancellation rate.
+2026-12-03 12:16:35,997 - INFO - Summarizing data completeness for Average delivery delay.
+2026-12-03 12:16:35,997 - INFO - Summarizing data completeness for Delivery time from purchase to arrival.
+2026-12-03 12:16:35,998 - INFO - Summarizing data completeness for Freight value share of order value.
+2026-12-03 12:16:35,998 - INFO - Summarizing data completeness for Repeat-order rate.
+2026-12-03 12:16:36,058 - INFO - Running build_order_level_dataset.
+2026-12-03 12:16:36,058 - INFO - Building the order-level analytical dataset.
+2026-12-03 12:16:36,059 - INFO - Running _require_columns.
+2026-12-03 12:16:36,059 - INFO - Checking for required tables and columns.
+2026-12-03 12:16:36,063 - INFO - Running _require_unique_key.
+2026-12-03 12:16:36,063 - INFO - Checking uniqueness of orders.order_id.
+2026-12-03 12:16:36,095 - INFO - Running _require_unique_key.
+2026-12-03 12:16:36,095 - INFO - Checking uniqueness of customers.customer_id.
+2026-12-03 12:16:36,130 - INFO - Running _require_unique_key.
+2026-12-03 12:16:36,130 - INFO - Checking uniqueness of products.product_id.
+2026-12-03 12:16:36,137 - INFO - Running _require_unique_key.
+2026-12-03 12:16:36,137 - INFO - Checking uniqueness of category_translation.product_category_name.
+2026-12-03 12:16:36,148 - INFO - Running _aggregate_items.
+2026-12-03 12:16:36,148 - INFO - Aggregating item-level features.
+2026-12-03 12:16:48,096 - INFO - Running _aggregate_payments.
+2026-12-03 12:16:48,096 - INFO - Aggregating payment-level features.
+2026-12-03 12:16:59,158 - INFO - Running _aggregate_main_category.
+2026-12-03 12:16:59,158 - INFO - Aggregating main product categories.
+2026-12-03 12:17:05,427 - INFO - Running _select_latest_reviews.
+2026-12-03 12:17:05,428 - INFO - Selecting the latest review for each order.
+2026-12-03 12:17:08,466 - INFO - Order-level feature dataset written to C:\Users\user\Documents\GitHub\olist_customer_experience\data\processed\order_level_features.csv (99,441 orders).
+2026-12-03 12:17:08,466 - INFO - Writing project reports to C:\Users\user\Documents\GitHub\olist_customer_experience\reports.
+2026-12-03 12:17:08,467 - INFO - Writing relationship CSV exports to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_relationships.
+2026-12-03 12:17:08,469 - INFO - Summarizing dataset relationships.
+2026-12-03 12:17:08,469 - INFO - Checking required relationship columns.
+2026-12-03 12:17:08,950 - INFO - Checking required relationship columns.
+2026-12-03 12:17:09,119 - INFO - Checking required relationship columns.
+2026-12-03 12:17:09,160 - INFO - Checking required relationship columns.
+2026-12-03 12:17:09,251 - INFO - Checking required relationship columns.
+2026-12-03 12:17:09,287 - INFO - Checking required relationship columns.
+2026-12-03 12:17:09,567 - INFO - Checking required relationship columns.
+2026-12-03 12:17:10,030 - INFO - Checking required relationship columns.
+2026-12-03 12:17:10,052 - INFO - Calculating relationship match coverage.
+2026-12-03 12:17:10,052 - INFO - Checking required relationship columns.
+2026-12-03 12:17:10,108 - INFO - Checking required relationship columns.
+2026-12-03 12:17:10,147 - INFO - Checking required relationship columns.
+2026-12-03 12:17:10,151 - INFO - Checking required relationship columns.
+2026-12-03 12:17:10,202 - INFO - Checking required relationship columns.
+2026-12-03 12:17:10,286 - INFO - Checking required relationship columns.
+2026-12-03 12:17:10,299 - INFO - Formatting example for missing_timestamp_values finding.
+2026-12-03 12:17:10,299 - INFO - Formatting example for missing_timestamp_values finding.
+2026-12-03 12:17:10,299 - INFO - Formatting example for missing_timestamp_values finding.
+2026-12-03 12:17:10,299 - INFO - Formatting example for duplicate_primary_key finding.
+2026-12-03 12:17:10,299 - INFO - Formatting example for delivered_orders_without_valid_review_score finding.
+2026-12-03 12:17:10,299 - INFO - Formatting example for unmatched_foreign_key finding.
+2026-12-03 12:17:10,299 - INFO - Formatting example for timestamp_order_violation finding.
+2026-12-03 12:17:10,299 - INFO - Formatting example for timestamp_order_violation finding.
+2026-12-03 12:17:10,301 - INFO - Formatting example for delivery_duration_out_of_range finding.
+2026-12-03 12:17:10,301 - INFO - Rendering the combined project HTML report.
+2026-12-03 12:17:10,302 - INFO - Rendering the dataset relationship report.
+2026-12-03 12:17:10,302 - INFO - Rendering the dataset relationship diagram.
+2026-12-03 12:17:10,302 - INFO - Rendering relationship coverage.
+2026-12-03 12:17:10,302 - INFO - Calculating relationship match coverage.
+2026-12-03 12:17:10,302 - INFO - Checking required relationship columns.
+2026-12-03 12:17:10,351 - INFO - Checking required relationship columns.
+2026-12-03 12:17:10,380 - INFO - Checking required relationship columns.
+2026-12-03 12:17:10,384 - INFO - Checking required relationship columns.
+2026-12-03 12:17:10,438 - INFO - Checking required relationship columns.
+2026-12-03 12:17:10,533 - INFO - Checking required relationship columns.
+2026-12-03 12:17:10,540 - INFO - Summarizing dataset relationships.
+2026-12-03 12:17:10,540 - INFO - Checking required relationship columns.
+2026-12-03 12:17:10,987 - INFO - Checking required relationship columns.
+2026-12-03 12:17:11,178 - INFO - Checking required relationship columns.
+2026-12-03 12:17:11,217 - INFO - Checking required relationship columns.
+2026-12-03 12:17:11,341 - INFO - Checking required relationship columns.
+2026-12-03 12:17:11,394 - INFO - Checking required relationship columns.
+2026-12-03 12:17:11,743 - INFO - Checking required relationship columns.
+2026-12-03 12:17:12,223 - INFO - Checking required relationship columns.
+2026-12-03 12:17:12,243 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,243 - INFO - Formatting HTML description for missing_timestamp_values finding.
+2026-12-03 12:17:12,244 - INFO - Formatting HTML description for missing_timestamp_values finding.
+2026-12-03 12:17:12,244 - INFO - Formatting HTML description for missing_timestamp_values finding.
+2026-12-03 12:17:12,244 - INFO - Formatting HTML description for duplicate_primary_key finding.
+2026-12-03 12:17:12,244 - INFO - Formatting HTML description for delivered_orders_without_valid_review_score finding.
+2026-12-03 12:17:12,244 - INFO - Formatting HTML description for unmatched_foreign_key finding.
+2026-12-03 12:17:12,244 - INFO - Formatting HTML description for timestamp_order_violation finding.
+2026-12-03 12:17:12,244 - INFO - Formatting HTML description for timestamp_order_violation finding.
+2026-12-03 12:17:12,244 - INFO - Formatting HTML description for delivery_duration_out_of_range finding.
+2026-12-03 12:17:12,244 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,244 - INFO - Formatting example for missing_timestamp_values finding.
+2026-12-03 12:17:12,245 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,245 - INFO - Formatting example for missing_timestamp_values finding.
+2026-12-03 12:17:12,245 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,245 - INFO - Formatting example for missing_timestamp_values finding.
+2026-12-03 12:17:12,245 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,245 - INFO - Formatting example for duplicate_primary_key finding.
+2026-12-03 12:17:12,245 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,245 - INFO - Formatting example for delivered_orders_without_valid_review_score finding.
+2026-12-03 12:17:12,245 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,245 - INFO - Formatting example for unmatched_foreign_key finding.
+2026-12-03 12:17:12,245 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,245 - INFO - Formatting example for timestamp_order_violation finding.
+2026-12-03 12:17:12,246 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,246 - INFO - Formatting example for timestamp_order_violation finding.
+2026-12-03 12:17:12,246 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,246 - INFO - Formatting example for delivery_duration_out_of_range finding.
+2026-12-03 12:17:12,246 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,246 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,246 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,246 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,246 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,247 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,247 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,247 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,247 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,247 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,248 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,248 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,248 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,248 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,248 - INFO - Rendering the order-level dataset report.
+2026-12-03 12:17:12,258 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,259 - INFO - Rendering an HTML table.
+2026-12-03 12:17:12,265 - INFO - Writing original duplicate_primary_key finding rows to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\duplicate_primary_key.csv.
+2026-12-03 12:17:12,285 - INFO - Writing original unmatched_foreign_key finding rows to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\unmatched_foreign_key.csv.
+2026-12-03 12:17:12,288 - INFO - Writing original timestamp_order_violation finding rows to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\timestamp_order_violation.csv.
+2026-12-03 12:17:12,305 - INFO - Writing quality findings CSV to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\data_quality_findings.csv.
+2026-12-03 12:17:13,275 - INFO - Data quality reports written to C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\data_relationship_and_quality.json, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\data_relationship_and_quality.txt, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\olist_customer_experience_report.html, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\data_quality_findings.csv, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\duplicate_primary_key.csv, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\unmatched_foreign_key.csv, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_quality\timestamp_order_violation.csv, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_relationships\data_relationships.csv, C:\Users\user\Documents\GitHub\olist_customer_experience\reports\data_relationships_and_quality\data_relationships\relationship_match_coverage.csv
+2026-12-03 12:17:13,275 - INFO - Quality checks found 1 errors and 8 warnings.
+2026-12-03 12:17:13,275 - INFO - ===================== Customer Experience Pipeline Completed =====================

@@ -258,6 +258,18 @@ class DataQualityReportTests(unittest.TestCase):
         self.assertIn("Metric readiness", report_html)
         self.assertIn("Recommended data handling", report_html)
         self.assertIn(
+            "This dataset is a shared starting point for customer-experience metrics and prediction",
+            report_html,
+        )
+        self.assertIn(
+            "define the target as 1 for review scores of 1 or 2",
+            report_html,
+        )
+        self.assertIn(
+            "use only features available by the prediction point",
+            report_html,
+        )
+        self.assertIn(
             "<th>Recommendation</th><th>Reason</th>",
             report_html,
         )
