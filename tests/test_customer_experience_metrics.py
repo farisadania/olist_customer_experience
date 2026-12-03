@@ -164,6 +164,29 @@ class CustomerExperienceMetricsTests(unittest.TestCase):
         self.assertIn("<h2>Customer Experience Metrics</h2>", report_html)
         self.assertIn("Low-review rate", report_html)
         self.assertIn("25.00%", report_html)
+        self.assertIn("Delivered-order timeliness", report_html)
+        self.assertIn("Delivered-order review outcomes", report_html)
+        self.assertIn(
+            'aria-labelledby="delivery-timeliness-title delivery-timeliness-description"',
+            report_html,
+        )
+        self.assertIn("On time: 2", report_html)
+        self.assertIn("Late: 2", report_html)
+        self.assertIn("Low review (1-2): 1", report_html)
+        self.assertIn("Review score 3-5: 3", report_html)
+        self.assertEqual(report_html.count('class="metric-bar-card"'), 6)
+        self.assertIn("<h4>Average review score</h4>", report_html)
+        self.assertIn("<h4>Cancellation rate</h4>", report_html)
+        self.assertIn("<h4>Average delivery delay</h4>", report_html)
+        self.assertIn(
+            "<h4>Delivery time from purchase to arrival</h4>",
+            report_html,
+        )
+        self.assertIn("<h4>Freight value share of order value</h4>", report_html)
+        self.assertIn("<h4>Repeat-order rate</h4>", report_html)
+        self.assertIn("Scale: 0-5 points", report_html)
+        self.assertIn("Scale: 0-100%", report_html)
+        self.assertIn("Scale: 0-2.00 days", report_html)
         self.assertIn("customer_unique_id level", report_html)
         self.assertIn(
             "../data/processed/customer_experience_metrics.csv",

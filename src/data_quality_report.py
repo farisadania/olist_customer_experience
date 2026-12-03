@@ -1854,9 +1854,29 @@ def _render_html_report(
             .coverage-label { font-size: 0.9rem; }
             .coverage-row progress { width: 100%; height: 14px; accent-color: #2563eb; }
             .coverage-value { font-size: 0.85rem; text-align: right; white-space: nowrap; }
+            .metric-visualizations { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 16px 0; }
+            .metric-visualization { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 0 16px; padding: 14px; border: 1px solid #e5e7eb; border-radius: 8px; }
+            .metric-visualization h3 { grid-column: 1 / -1; margin: 0 0 10px; }
+            .metric-donut { display: block; width: 150px; max-width: 100%; height: auto; }
+            .metric-donut-track { fill: none; stroke: #e5e7eb; stroke-width: 18; }
+            .metric-donut-primary { fill: none; stroke-width: 18; }
+            .metric-donut-value { fill: #111827; font-size: 18px; font-weight: bold; text-anchor: middle; }
+            .metric-donut-caption { fill: #6b7280; font-size: 9px; text-anchor: middle; }
+            .metric-legend { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 0.9rem; }
+            .metric-legend li { display: flex; align-items: center; gap: 8px; }
+            .metric-swatch { flex: 0 0 12px; width: 12px; height: 12px; border-radius: 50%; }
+            .metric-swatch-secondary { background: #e5e7eb; }
+            .metric-bar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 16px 0; }
+            .metric-bar-card { min-width: 0; padding: 14px; border: 1px solid #e5e7eb; border-radius: 8px; }
+            .metric-bar-card h4 { margin: 0 0 10px; }
+            .metric-bar-value { font-size: 1.35rem; }
+            .metric-bar-track { height: 12px; margin: 12px 0 6px; overflow: hidden; background: #e5e7eb; border-radius: 999px; }
+            .metric-bar-fill { display: block; height: 100%; border-radius: inherit; }
+            .metric-bar-scale, .metric-bar-population { margin: 4px 0; font-size: 0.82rem; overflow-wrap: anywhere; }
             .error { color: #991b1b; font-weight: bold; }
             .warning { color: #92400e; font-weight: bold; }
             @media (max-width: 760px) { .coverage-row { grid-template-columns: 1fr; } .coverage-value { text-align: left; } }
+            @media (max-width: 520px) { .metric-visualization { grid-template-columns: 1fr; } .metric-donut { margin: 0 auto 12px; } }
             @media (max-width: 600px) { main { padding: 18px 10px; } section { padding: 10px; } }
         </style>""",
         "</head>",

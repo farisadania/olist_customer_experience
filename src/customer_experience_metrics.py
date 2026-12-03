@@ -8,6 +8,7 @@ Outputs:
 
 import html
 import logging
+import math
 from functools import wraps
 
 import pandas as pd
@@ -121,6 +122,137 @@ def _summary_row(
 
 
 @_log_exceptions
+def _render_donut_chart(
+    chart_id,
+    title,
+    primary_label,
+    primary_count,
+    secondary_label,
+    secondary_count,
+    denominator,
+    primary_color,
+):
+    '''Renders an accessible two-part SVG donut chart with its population counts.
+
+    Args:
+        chart_id: Unique HTML identifier for the chart title and description.
+        title: Visible heading for the chart.
+        primary_label: Name of the highlighted population.
+        primary_count: Count in the highlighted population.
+        secondary_label: Name of the comparison population.
+        secondary_count: Count in the comparison population.
+        denominator: Total eligible records represented in the chart.
+        primary_color: SVG stroke color for the highlighted population.
+
+    Returns:
+        HTML markup for one chart card, including a legend and population note.
+    '''
+    logger.info("Rendering %s donut chart.", chart_id)
+    proportion = primary_count / denominator if denominator else 0
+    percent = proportion * 100
+    circumference = 2 * math.pi * 48
+    primary_arc = circumference * proportion
+    secondary_arc = circumference - primary_arc
+    safe_id = html.escape(chart_id, quote=True)
+    safe_title = html.escape(title)
+    safe_primary_label = html.escape(primary_label)
+    safe_secondary_label = html.escape(secondary_label)
+    display_percent = f"{percent:.2f}%" if denominator else "N/A"
+    return "".join(
+        [
+            '<article class="metric-visualization">',
+            f'<h3>{safe_title}</h3>',
+            '<svg class="metric-donut" viewBox="0 0 160 160" role="img" '
+            f'aria-labelledby="{safe_id}-title {safe_id}-description">',
+            f'<title id="{safe_id}-title">{safe_title}</title>',
+            f'<desc id="{safe_id}-description">{primary_count:,} {safe_primary_label} '
+            f"and {secondary_count:,} {safe_secondary_label}, out of {denominator:,} eligible records.</desc>",
+            '<circle class="metric-donut-track" cx="80" cy="80" r="48"></circle>',
+            '<circle class="metric-donut-primary" cx="80" cy="80" r="48" '
+            f'stroke="{html.escape(primary_color, quote=True)}" '
+            f'stroke-dasharray="{primary_arc:.2f} {secondary_arc:.2f}" '
+            'transform="rotate(-90 80 80)"></circle>',
+            f'<text class="metric-donut-value" x="80" y="77">{display_percent}</text>',
+            '<text class="metric-donut-caption" x="80" y="99">of eligible</text>',
+            "</svg>",
+            '<ul class="metric-legend">',
+            f'<li><span class="metric-swatch" style="background:{html.escape(primary_color, quote=True)}"></span>'
+            f"{safe_primary_label}: {primary_count:,}</li>",
+            f'<li><span class="metric-swatch metric-swatch-secondary"></span>'
+            f"{safe_secondary_label}: {secondary_count:,}</li>",
+            f"<li>{denominator:,} eligible records</li>",
+            "</ul>",
+            "</article>",
+        ]
+    )
+
+
+@_log_exceptions
+def _render_metric_bar(metric, scale_maximum, scale_label, color, population_label):
+    '''Renders one metric as an accessible horizontal bar with its own scale.
+
+    Args:
+        metric: Summary record for the metric.
+        scale_maximum: Value represented by the full bar width.
+        scale_label: Visible explanation of the bar's scale.
+        color: Bar color.
+        population_label: Population represented by the observation count.
+
+    Returns:
+        HTML markup for one metric bar card.
+    '''
+    metric_name = metric["metric"]
+    logger.info("Rendering %s metric bar.", metric_name)
+    value = metric["value"]
+    if value is None:
+        formatted_value = "N/A"
+        fill_percent = 0
+    else:
+        if metric["unit"] == "percent":
+            formatted_value = f"{value:.2f}%"
+        elif metric["unit"] == "days":
+            formatted_value = f"{value:.2f} days"
+        else:
+            formatted_value = f"{value:.2f} / 5"
+        fill_percent = min(max(value / scale_maximum * 100, 0), 100)
+
+    if metric["numerator"] is not None and metric["denominator"] is not None:
+        population_count = (
+            f'{metric["numerator"]:,} / {metric["denominator"]:,} '
+            f"{population_label}"
+        )
+    else:
+        population_count = (
+            f'{metric["sample_size"]:,} {population_label}'
+            if metric["sample_size"] is not None
+            else f"No eligible {population_label}"
+        )
+
+    safe_name = html.escape(metric_name)
+    safe_value = html.escape(formatted_value)
+    safe_scale = html.escape(scale_label)
+    safe_population_count = html.escape(population_count)
+    aria_label = html.escape(
+        f"{metric_name}: {formatted_value}; scale {scale_label}",
+        quote=True,
+    )
+    return "".join(
+        [
+            '<article class="metric-bar-card">',
+            f"<h4>{safe_name}</h4>",
+            f'<strong class="metric-bar-value">{safe_value}</strong>',
+            f'<div class="metric-bar-track" role="img" aria-label="{aria_label}">',
+            f'<span class="metric-bar-fill" style="width:{fill_percent:.2f}%;'
+            f'background-color:{html.escape(color, quote=True)}"></span>',
+            "</div>",
+            f'<p class="metric-bar-scale muted">Scale: {safe_scale}</p>',
+            f'<p class="metric-bar-population muted">{safe_population_count}</p>',
+            "</article>",
+        ]
+    )
+
+
+@_log_exceptions
 def render_customer_experience_metrics_report(summary, metrics_dataset_link):
     '''Renders the overall metric results for the project HTML report.
 
@@ -132,6 +264,100 @@ def render_customer_experience_metrics_report(summary, metrics_dataset_link):
         HTML markup for the customer-experience metrics tab.
     '''
     logger.info("Rendering the customer-experience metrics tab.")
+    summary_by_name = {metric["metric"]: metric for metric in summary}
+    visualizations = []
+    if "On-time delivery rate" in summary_by_name:
+        on_time = summary_by_name["On-time delivery rate"]
+        late = summary_by_name["Late-delivery rate"]
+        visualizations.append(
+            _render_donut_chart(
+                "delivery-timeliness",
+                "Delivered-order timeliness",
+                "On time",
+                on_time["numerator"] or 0,
+                "Late",
+                late["numerator"] or 0,
+                on_time["denominator"] or 0,
+                "#2563eb",
+            )
+        )
+    if "Low-review rate" in summary_by_name:
+        low_review = summary_by_name["Low-review rate"]
+        denominator = low_review["denominator"] or 0
+        numerator = low_review["numerator"] or 0
+        visualizations.append(
+            _render_donut_chart(
+                "review-outcomes",
+                "Delivered-order review outcomes",
+                "Low review (1-2)",
+                numerator,
+                "Review score 3-5",
+                denominator - numerator,
+                denominator,
+                "#dc2626",
+            )
+        )
+
+    day_metric_names = (
+        "Average delivery delay",
+        "Delivery time from purchase to arrival",
+    )
+    available_day_values = [
+        summary_by_name[name]["value"]
+        for name in day_metric_names
+        if name in summary_by_name and summary_by_name[name]["value"] is not None
+    ]
+    day_scale_maximum = max(available_day_values, default=0) or 1
+    bar_specs = [
+        ("Average review score", 5, "0-5 points", "#7c3aed", "reviewed delivered orders"),
+        ("Cancellation rate", 100, "0-100%", "#d97706", "orders with a known status"),
+        (
+            "Average delivery delay",
+            day_scale_maximum,
+            f"0-{day_scale_maximum:.2f} days",
+            "#d97706",
+            "late delivered orders",
+        ),
+        (
+            "Delivery time from purchase to arrival",
+            day_scale_maximum,
+            f"0-{day_scale_maximum:.2f} days",
+            "#2563eb",
+            "delivered orders with both timestamps",
+        ),
+        (
+            "Freight value share of order value",
+            100,
+            "0-100%",
+            "#0891b2",
+            "orders with valid order and freight values",
+        ),
+        (
+            "Repeat-order rate",
+            100,
+            "0-100%",
+            "#059669",
+            "unique customer IDs",
+        ),
+    ]
+    metric_bars = [
+        _render_metric_bar(
+            summary_by_name[metric_name],
+            scale_maximum,
+            scale_label,
+            color,
+            population_label,
+        )
+        for (
+            metric_name,
+            scale_maximum,
+            scale_label,
+            color,
+            population_label,
+        ) in bar_specs
+        if metric_name in summary_by_name
+    ]
+
     table_rows = []
     for metric in summary:
         value = metric["value"]
@@ -176,6 +402,27 @@ def render_customer_experience_metrics_report(summary, metrics_dataset_link):
         "customer_unique_id level. These summaries describe associations and outcomes; "
         "they do not establish causes.</p>",
     ]
+    if visualizations:
+        sections.extend(
+            [
+                "<h3>Delivery and review distributions</h3>",
+                '<div class="metric-visualizations">',
+                "".join(visualizations),
+                "</div>",
+            ]
+        )
+    if metric_bars:
+        sections.extend(
+            [
+                "<h3>Additional customer-experience metrics</h3>",
+                '<p class="muted">Each bar uses a scale appropriate to its unit. '
+                "The two delivery-time averages share a days scale, while percentage "
+                "metrics and review scores use separate scales.</p>",
+                '<div class="metric-bar-grid">',
+                "".join(metric_bars),
+                "</div>",
+            ]
+        )
     if metrics_dataset_link:
         sections.append(
             f'<p><a href="{html.escape(metrics_dataset_link, quote=True)}" download>'
