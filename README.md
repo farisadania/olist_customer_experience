@@ -4,6 +4,8 @@ This project uses the Olist Brazilian E-Commerce dataset to understand customer 
 
 The current pipeline downloads and profiles the source data, checks data quality, builds a one-row-per-order analytical dataset, and generates reports. The plan below describes the full analysis and modeling goals; planned work is not represented as already completed.
 
+Report in progress: https://farisadania.github.io/olist_customer_experience/olist_customer_experience_report.html
+
 ## Project goals and roadmap
 
 ### 1. Define the business problem
