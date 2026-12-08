@@ -1,4 +1,4 @@
-'''Writes structured data-quality findings and assembled project reports to disk.
+'''Writes report files and structured data-quality and relationship findings.
 
 Inputs:
     The quality report, source datasets, order-level data, metric summaries, and paths.
@@ -16,11 +16,11 @@ import pandas as pd
 if __package__:
     from .data_quality import PRIMARY_KEYS
     from .data_quality_report_formatters import _format_issue_example
-    from .build_reports import build_reports
+    from .html_report_renderer import render_project_report_html
 else:
     from data_quality import PRIMARY_KEYS
     from data_quality_report_formatters import _format_issue_example
-    from build_reports import build_reports
+    from html_report_renderer import render_project_report_html
 
 
 logger = logging.getLogger(__name__)
@@ -187,7 +187,7 @@ def _write_relationship_csvs(relationship_analysis, output_dir):
     return relationships_path, coverage_path
 
 
-def write_cleaning_report(
+def write_report_files(
     report,
     output_dir,
     datasets,
@@ -351,7 +351,7 @@ def write_cleaning_report(
     # Write text, HTML, and CSV outputs, then return every generated path.
     text_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     html_path.write_text(
-        build_reports(
+        render_project_report_html(
             report,
             datasets,
             relationship_analysis,

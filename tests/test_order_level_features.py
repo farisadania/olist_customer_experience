@@ -3,7 +3,7 @@ import unittest
 
 import pandas as pd
 
-from src.build_reports import build_order_level_report
+from src.html_report_renderer import build_order_level_report
 from src.order_level_dataset import build_order_level_dataset
 
 

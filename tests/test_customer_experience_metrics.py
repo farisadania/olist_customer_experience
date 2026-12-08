@@ -4,7 +4,7 @@ import unittest
 import pandas as pd
 
 from src.customer_experience_metrics import build_customer_experience_metrics
-from src.build_reports import build_customer_metrics_report
+from src.html_report_renderer import build_customer_metrics_report
 
 
 logger = logging.getLogger(__name__)

@@ -13,13 +13,13 @@ import logging
 from pathlib import Path
 if __package__:
     from .data_quality import build_data_quality_check
-    from .data_quality_report_outputs import write_cleaning_report
+    from .report_file_writer import write_report_files
     from .data_relationships import establish_dataset_relationships
     from .customer_experience_metrics import build_customer_experience_metrics
     from .order_level_dataset import build_order_level_dataset
 else:
     from data_quality import build_data_quality_check
-    from data_quality_report_outputs import write_cleaning_report
+    from report_file_writer import write_report_files
     from data_relationships import establish_dataset_relationships
     from customer_experience_metrics import build_customer_experience_metrics
     from order_level_dataset import build_order_level_dataset
@@ -137,7 +137,7 @@ logger.info(
 )
 
 # Step 8: Write report files and generate the HTML views.
-report_paths = write_cleaning_report(
+report_paths = write_report_files(
     report=report,
     output_dir=Path(__file__).resolve().parent.parent / "reports",
     datasets=all_datasets,

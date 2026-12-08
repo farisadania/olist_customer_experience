@@ -1,4 +1,4 @@
-'''Renders the project data-quality and dataset overview as HTML.
+'''Renders the project report sections and assembles them into HTML.
 
 Inputs:
     A structured quality report, source datasets, and optional output links.
@@ -611,7 +611,7 @@ def build_data_quality_report(report):
     return "".join(sections)
 
 
-def build_reports(
+def render_project_report_html(
     report,
     datasets,
     relationship_analysis,

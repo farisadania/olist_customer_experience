@@ -16,9 +16,9 @@ The pipeline runs these stages in order:
 4. **Build data-quality checks** — `data_quality.py` profiles columns and returns structured findings, date checks, and metric-readiness counts.
 5. **Create the order-level dataset** — `order_level_dataset.py` aggregates items, payments, reviews, and customer details to one row per order.
 6. **Calculate customer-experience metrics** — `customer_experience_metrics.py` adds per-order metric fields and summarizes the results.
-7. **Build report outputs** — `data_quality_report_outputs.py` writes JSON, text, and CSV files, while `build_reports.py` assembles the HTML report.
+7. **Build report outputs** — `report_file_writer.py` writes the report files, while `html_report_renderer.py` generates the HTML content.
 
-`build_reports.py` has separate builders for dataset relationships, data quality, the order-level dataset, and customer-experience metrics, then combines them into the four-tab HTML report. The modeling work in the roadmap is not implemented yet; when added, it should have distinct steps for preparing a leakage-safe modeling table, splitting by time, preprocessing, training, and evaluation.
+`html_report_renderer.py` has separate builders for dataset relationships, data quality, the order-level dataset, and customer-experience metrics, then combines them into the four-tab HTML report. `report_file_writer.py` writes that HTML and the related JSON, text, and CSV outputs. The modeling work in the roadmap is not implemented yet; when added, it should have distinct steps for preparing a leakage-safe modeling table, splitting by time, preprocessing, training, and evaluation.
 
 ## Project goals and roadmap
 

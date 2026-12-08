@@ -8,7 +8,7 @@ from src.data_quality import (
     _add_issue,
     build_data_quality_check,
 )
-from src.build_reports import build_reports
+from src.html_report_renderer import render_project_report_html
 from src.data_relationships import establish_dataset_relationships
 
 
@@ -250,7 +250,7 @@ class DataQualityReportTests(unittest.TestCase):
         )
 
         relationship_analysis = establish_dataset_relationships(self.datasets)
-        report_html = build_reports(
+        report_html = render_project_report_html(
             report,
             self.datasets,
             relationship_analysis,
