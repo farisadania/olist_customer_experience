@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-labelledby="title description">
+  <title id="title">Customer experience interactive chart mockup</title>
+  <desc id="description">An illustrative dashboard showing selectors for grouping and metric, then top and bottom product categories by low-review rate with eligible order counts and an overall benchmark.</desc>
+  <defs>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #172033; }
+      .muted { fill: #697386; }
+      .tiny { font-size: 13px; }
+      .small { font-size: 15px; }
+      .body { font-size: 17px; }
+      .label { font-size: 14px; font-weight: 700; fill: #667085; letter-spacing: .04em; }
+      .heading { font-size: 27px; font-weight: 700; }
+      .title { font-size: 34px; font-weight: 700; }
+      .card { fill: #ffffff; stroke: #e4e8ef; stroke-width: 1.5; }
+      .track { fill: #eef1f5; }
+      .grid { stroke: #e8ebf0; stroke-width: 1; }
+      .benchmark { stroke: #42526b; stroke-width: 2; stroke-dasharray: 6 6; }
+      .high { fill: #d94d4d; }
+      .low { fill: #168a78; }
+      .button-text { fill: #ffffff; }
+      .tooltip-label { fill: #b9c8dc; }
+      .tooltip-value { fill: #ffffff; }
+      .tooltip-detail { fill: #d9e2ef; }
+    </style>
+  </defs>
+  <rect width="1600" height="1080" fill="#f3f5f8"/>
+
+  <rect x="48" y="38" width="1504" height="144" rx="18" class="card"/>
+  <circle cx="102" cy="93" r="25" fill="#2563eb"/>
+  <path d="M91 94h22M102 83v22" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <text x="146" y="87" class="title">Customer Experience</text>
+  <text x="148" y="119" class="body muted">Explore how order outcomes vary across customer, product, payment, and seller groups</text>
+  <rect x="1280" y="65" width="222" height="36" rx="18" fill="#fff5e8"/>
+  <circle cx="1301" cy="83" r="5" fill="#e69a2d"/>
+  <text x="1315" y="88" class="small" fill="#885c16">Illustrative mock data</text>
+  <text x="149" y="157" class="tiny muted">SECTION 8 · DESCRIPTIVE COMPARISONS</text>
+
+  <rect x="48" y="205" width="1504" height="124" rx="16" class="card"/>
+  <text x="78" y="239" class="label">GROUP BY</text>
+  <rect x="78" y="252" width="300" height="52" rx="9" fill="#fff" stroke="#cfd6e1" stroke-width="1.5"/>
+  <text x="96" y="284" class="body">Product category</text>
+  <path d="m346 272 8 8 8-8" fill="none" stroke="#697386" stroke-width="2.5" stroke-linecap="round"/>
+
+  <text x="412" y="239" class="label">METRIC</text>
+  <rect x="412" y="252" width="335" height="52" rx="9" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+  <text x="430" y="284" class="body">Low-review rate (score 1-2)</text>
+  <path d="m711 272 8 8 8-8" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round"/>
+
+  <text x="782" y="239" class="label">MIN. ELIGIBLE ORDERS</text>
+  <rect x="782" y="252" width="220" height="52" rx="9" fill="#fff" stroke="#cfd6e1" stroke-width="1.5"/>
+  <text x="800" y="284" class="body">30 orders</text>
+  <path d="m966 272 8 8 8-8" fill="none" stroke="#697386" stroke-width="2.5" stroke-linecap="round"/>
+
+  <rect x="1300" y="252" width="220" height="52" rx="9" fill="#2563eb"/>
+  <text x="1332" y="284" class="body button-text">Download full CSV</text>
+  <path d="M1481 269v17m-7-7 7 7 7-7M1473 292h16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="48" y="352" width="1504" height="670" rx="18" class="card"/>
+  <text x="82" y="399" class="heading">Low-review rate by product category</text>
+  <text x="82" y="429" class="small muted">Highest and lowest groups · delivered orders with valid review scores · minimum 30 eligible orders</text>
+  <rect x="1180" y="377" width="335" height="56" rx="10" fill="#f5f7fb" stroke="#e1e6ef"/>
+  <text x="1197" y="400" class="tiny muted">OVERALL LOW-REVIEW RATE</text>
+  <text x="1197" y="421" class="body" font-weight="700">16.4% <tspan class="small muted">(2,914 / 17,768 orders)</tspan></text>
+
+  <text x="83" y="482" class="label" fill="#b53c3c">HIGHEST RATES</text>
+  <text x="828" y="482" class="label" fill="#137865">LOWEST RATES</text>
+  <text x="83" y="508" class="tiny muted">Higher value means more low reviews in this comparison.</text>
+  <text x="828" y="508" class="tiny muted">Sorted separately; same 0-40% scale.</text>
+
+  <!-- Shared-scale grid and overall benchmark on both ranked panels. -->
+  <line x1="287" y1="526" x2="287" y2="887" class="grid"/>
+  <line x1="367" y1="526" x2="367" y2="887" class="grid"/>
+  <line x1="447" y1="526" x2="447" y2="887" class="grid"/>
+  <line x1="527" y1="526" x2="527" y2="887" class="grid"/>
+  <line x1="607" y1="526" x2="607" y2="887" class="grid"/>
+  <line x1="1028" y1="526" x2="1028" y2="887" class="grid"/>
+  <line x1="1108" y1="526" x2="1108" y2="887" class="grid"/>
+  <line x1="1188" y1="526" x2="1188" y2="887" class="grid"/>
+  <line x1="1268" y1="526" x2="1268" y2="887" class="grid"/>
+  <line x1="1348" y1="526" x2="1348" y2="887" class="grid"/>
+  <line x1="418.2" y1="526" x2="418.2" y2="887" class="benchmark"/>
+  <line x1="1159.2" y1="526" x2="1159.2" y2="887" class="benchmark"/>
+
+  <text x="82" y="559" class="small" font-weight="700">office_furniture</text>
+  <text x="82" y="578" class="tiny muted">91 / 274 eligible orders</text>
+  <rect x="287" y="548" width="320" height="14" rx="7" class="track"/>
+  <rect x="287" y="548" width="266" height="14" rx="7" class="high"/>
+  <text x="622" y="560" class="body" font-weight="700" fill="#b53c3c">33.2%</text>
+
+  <text x="82" y="626" class="small" font-weight="700">furniture_decor</text>
+  <text x="82" y="645" class="tiny muted">52 / 179 eligible orders</text>
+  <rect x="287" y="615" width="320" height="14" rx="7" class="track"/>
+  <rect x="287" y="615" width="233" height="14" rx="7" class="high"/>
+  <text x="622" y="627" class="body" font-weight="700" fill="#b53c3c">29.1%</text>
+
+  <text x="82" y="693" class="small" font-weight="700">bed_bath_table</text>
+  <text x="82" y="712" class="tiny muted">80 / 310 eligible orders</text>
+  <rect x="287" y="682" width="320" height="14" rx="7" class="track"/>
+  <rect x="287" y="682" width="206" height="14" rx="7" class="high"/>
+  <text x="622" y="694" class="body" font-weight="700" fill="#b53c3c">25.8%</text>
+
+  <text x="82" y="760" class="small" font-weight="700">electronics</text>
+  <text x="82" y="779" class="tiny muted">68 / 287 eligible orders</text>
+  <rect x="287" y="749" width="320" height="14" rx="7" class="track"/>
+  <rect x="287" y="749" width="190" height="14" rx="7" class="high"/>
+  <text x="622" y="761" class="body" font-weight="700" fill="#b53c3c">23.7%</text>
+
+  <text x="82" y="827" class="small" font-weight="700">garden_tools</text>
+  <text x="82" y="846" class="tiny muted">54 / 241 eligible orders</text>
+  <rect x="287" y="816" width="320" height="14" rx="7" class="track"/>
+  <rect x="287" y="816" width="179" height="14" rx="7" class="high"/>
+  <text x="622" y="828" class="body" font-weight="700" fill="#b53c3c">22.4%</text>
+
+  <text x="828" y="559" class="small" font-weight="700">books</text>
+  <text x="828" y="578" class="tiny muted">11 / 211 eligible orders</text>
+  <rect x="1028" y="548" width="320" height="14" rx="7" class="track"/>
+  <rect x="1028" y="548" width="42" height="14" rx="7" class="low"/>
+  <text x="1363" y="560" class="body" font-weight="700" fill="#137865">5.2%</text>
+
+  <text x="828" y="626" class="small" font-weight="700">pet_products</text>
+  <text x="828" y="645" class="tiny muted">20 / 294 eligible orders</text>
+  <rect x="1028" y="615" width="320" height="14" rx="7" class="track"/>
+  <rect x="1028" y="615" width="54" height="14" rx="7" class="low"/>
+  <text x="1363" y="627" class="body" font-weight="700" fill="#137865">6.8%</text>
+
+  <text x="828" y="693" class="small" font-weight="700">toys</text>
+  <text x="828" y="712" class="tiny muted">16 / 219 eligible orders</text>
+  <rect x="1028" y="682" width="320" height="14" rx="7" class="track"/>
+  <rect x="1028" y="682" width="58" height="14" rx="7" class="low"/>
+  <text x="1363" y="694" class="body" font-weight="700" fill="#137865">7.3%</text>
+
+  <text x="828" y="760" class="small" font-weight="700">computers</text>
+  <text x="828" y="779" class="tiny muted">17 / 210 eligible orders</text>
+  <rect x="1028" y="749" width="320" height="14" rx="7" class="track"/>
+  <rect x="1028" y="749" width="65" height="14" rx="7" class="low"/>
+  <text x="1363" y="761" class="body" font-weight="700" fill="#137865">8.1%</text>
+
+  <text x="828" y="827" class="small" font-weight="700">home_decor</text>
+  <text x="828" y="846" class="tiny muted">24 / 267 eligible orders</text>
+  <rect x="1028" y="816" width="320" height="14" rx="7" class="track"/>
+  <rect x="1028" y="816" width="72" height="14" rx="7" class="low"/>
+  <text x="1363" y="828" class="body" font-weight="700" fill="#137865">9.0%</text>
+
+  <text x="287" y="914" class="tiny muted" text-anchor="middle">0%</text>
+  <text x="367" y="914" class="tiny muted" text-anchor="middle">10%</text>
+  <text x="447" y="914" class="tiny muted" text-anchor="middle">20%</text>
+  <text x="527" y="914" class="tiny muted" text-anchor="middle">30%</text>
+  <text x="607" y="914" class="tiny muted" text-anchor="middle">40%</text>
+  <text x="1028" y="914" class="tiny muted" text-anchor="middle">0%</text>
+  <text x="1108" y="914" class="tiny muted" text-anchor="middle">10%</text>
+  <text x="1188" y="914" class="tiny muted" text-anchor="middle">20%</text>
+  <text x="1268" y="914" class="tiny muted" text-anchor="middle">30%</text>
+  <text x="1348" y="914" class="tiny muted" text-anchor="middle">40%</text>
+  <line x1="82" y1="944" x2="116" y2="944" class="benchmark"/>
+  <text x="126" y="949" class="tiny muted">Overall rate benchmark</text>
+  <text x="1515" y="949" class="tiny muted" text-anchor="end">Hover a group for the exact eligible population and comparison.</text>
+
+  <rect x="480" y="666" width="318" height="108" rx="12" fill="#142238" opacity=".97"/>
+  <path d="m480 704-13 9 13 9" fill="#142238"/>
+  <text x="501" y="692" class="tiny tooltip-label">PRODUCT CATEGORY · BED_BATH_TABLE</text>
+  <text x="501" y="724" class="heading tooltip-value">25.8% low-review rate</text>
+  <text x="501" y="750" class="small tooltip-detail">80 of 310 eligible orders · Overall 16.4%</text>
+
+  <text x="52" y="1054" class="tiny muted">Illustrative interface only. Values and categories are fictional, not Olist findings.</text>
+</svg>

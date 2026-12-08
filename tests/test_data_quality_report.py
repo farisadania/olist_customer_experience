@@ -256,6 +256,41 @@ class DataQualityReportTests(unittest.TestCase):
             relationship_analysis,
             order_level_dataset,
             "../data/processed/order_level_features.csv",
+            customer_experience_analysis={
+                "summary_rows": [],
+                "dimension_definitions": [
+                    {
+                        "dimension": "Product category",
+                        "definition": "Orders are assigned to their main product category.",
+                    }
+                ],
+                "overall_summary": {
+                    "low_review_rate_percent": None,
+                    "low_review_count": 0,
+                    "reviewed_delivered_orders": 0,
+                    "average_review_score": None,
+                    "on_time_rate_percent": None,
+                    "on_time_orders": 0,
+                    "delivery_comparison_orders": 0,
+                    "late_delivery_rate_percent": None,
+                    "late_orders": 0,
+                    "cancellation_rate_percent": None,
+                    "cancelled_orders": 0,
+                    "known_status_orders": 0,
+                    "average_delay_days": None,
+                    "late_orders_with_valid_delay": 0,
+                    "average_delivery_time_days": None,
+                    "delivered_orders_with_timestamps": 0,
+                    "average_freight_share_percent": None,
+                    "orders_with_valid_freight_values": 0,
+                    "repeat_customer_rate_percent": None,
+                    "repeat_customers": 0,
+                    "customers": 0,
+                },
+            },
+            customer_experience_analysis_link=(
+                "../data/processed/customer_experience_analysis.csv"
+            ),
         )
 
         self.assertIn("Metric readiness", report_html)
@@ -283,6 +318,11 @@ class DataQualityReportTests(unittest.TestCase):
         self.assertIn("Order status counts", report_html)
         self.assertIn("Low-review rate", report_html)
         self.assertIn("canceled", report_html)
+        self.assertIn("<h2>Descriptive Comparisons</h2>", report_html)
+        self.assertIn(
+            "../data/processed/customer_experience_analysis.csv",
+            report_html,
+        )
 
 
 if __name__ == "__main__":

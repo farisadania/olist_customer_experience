@@ -4,7 +4,7 @@ Inputs:
     KaggleHub's Olist dataset and its CSV files.
 Outputs:
     A processing log, project-wide HTML report, organized relationship and quality exports,
-    an order-level feature CSV, and an order-level customer-experience metrics CSV.
+    order-level feature and metric CSVs, and grouped customer-experience analysis.
 '''
 
 import kagglehub
@@ -16,12 +16,20 @@ if __package__:
     from .report_file_writer import write_report_files
     from .data_relationships import establish_dataset_relationships
     from .customer_experience_metrics import build_customer_experience_metrics
+    from .customer_experience_analysis import (
+        CUSTOMER_EXPERIENCE_ANALYSIS_COLUMNS,
+        build_customer_experience_analysis,
+    )
     from .order_level_dataset import build_order_level_dataset
 else:
     from data_quality import build_data_quality_check
     from report_file_writer import write_report_files
     from data_relationships import establish_dataset_relationships
     from customer_experience_metrics import build_customer_experience_metrics
+    from customer_experience_analysis import (
+        CUSTOMER_EXPERIENCE_ANALYSIS_COLUMNS,
+        build_customer_experience_analysis,
+    )
     from order_level_dataset import build_order_level_dataset
 
 logger = logging.getLogger(__name__)
@@ -108,7 +116,18 @@ logger.info(
     "Calculated %s customer-experience summary metrics.",
     len(customer_experience_summary),
 )
-# Step 7: Save the analytical datasets for later analysis and modeling.
+
+# Step 7: Compare experience outcomes across customer, order, and seller groups.
+customer_experience_analysis = build_customer_experience_analysis(
+    all_datasets,
+    customer_experience_metrics,
+)
+logger.info(
+    "Calculated %s grouped customer-experience comparison rows.",
+    len(customer_experience_analysis["summary_rows"]),
+)
+
+# Step 8: Save the analytical datasets for later analysis and modeling.
 processed_data_dir = Path(__file__).resolve().parent.parent / "data" / "processed"
 processed_data_dir.mkdir(parents=True, exist_ok=True)
 order_level_dataset_path = processed_data_dir / "order_level_features.csv"
@@ -135,8 +154,24 @@ logger.info(
     customer_experience_metrics_path,
     f"{len(customer_experience_metrics):,}",
 )
+customer_experience_analysis_path = (
+    processed_data_dir / "customer_experience_analysis.csv"
+)
+pd.DataFrame(
+    customer_experience_analysis["summary_rows"],
+    columns=CUSTOMER_EXPERIENCE_ANALYSIS_COLUMNS,
+).to_csv(
+    customer_experience_analysis_path,
+    index=False,
+    encoding="utf-8-sig",
+)
+logger.info(
+    "Grouped customer-experience analysis written to %s (%s groups).",
+    customer_experience_analysis_path,
+    f"{len(customer_experience_analysis['summary_rows']):,}",
+)
 
-# Step 8: Write report files and generate the HTML views.
+# Step 9: Write report files and generate the HTML views.
 report_paths = write_report_files(
     report=report,
     output_dir=Path(__file__).resolve().parent.parent / "reports",
@@ -146,6 +181,8 @@ report_paths = write_report_files(
     order_level_dataset_path=order_level_dataset_path,
     customer_experience_summary=customer_experience_summary,
     customer_experience_metrics_path=customer_experience_metrics_path,
+    customer_experience_analysis=customer_experience_analysis,
+    customer_experience_analysis_path=customer_experience_analysis_path,
 )
 logger.info(
     "Data quality reports written to %s",

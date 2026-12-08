@@ -8,6 +8,7 @@ Outputs:
 '''
 
 import html
+import json
 import logging
 import math
 import pandas as pd
@@ -395,10 +396,37 @@ tr:last-child td { border-bottom: 0; }
 .metric-bar-track { height: 12px; margin: 12px 0 6px; overflow: hidden; background: #e5e7eb; border-radius: 999px; }
 .metric-bar-fill { display: block; height: 100%; border-radius: inherit; }
 .metric-bar-scale, .metric-bar-population { margin: 4px 0; font-size: 0.82rem; overflow-wrap: anywhere; }
+.analysis-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; align-items: end; margin: 18px 0; }
+.analysis-control { display: grid; gap: 6px; color: #4b5563; font-size: 0.82rem; font-weight: 600; }
+.analysis-control select { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 7px; background: white; color: #1f2937; font: inherit; font-size: 0.95rem; }
+.analysis-download { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; padding: 0 14px; border-radius: 7px; background: #2563eb; color: white; font-weight: 600; text-decoration: none; }
+.analysis-overall { margin: 12px 0; padding: 12px 14px; border: 1px solid #dbeafe; border-radius: 8px; background: #eff6ff; }
+.analysis-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 16px 0; }
+.analysis-chart-panel { min-width: 0; padding: 16px; border: 1px solid #e5e7eb; border-radius: 8px; background: white; }
+.analysis-chart-panel h3 { margin: 0 0 8px; }
+.analysis-chart-row { display: grid; grid-template-columns: minmax(130px, 190px) minmax(80px, 1fr) minmax(70px, auto); gap: 10px; align-items: center; min-height: 54px; border-radius: 6px; }
+.analysis-chart-row:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.analysis-group-name { display: block; overflow-wrap: anywhere; font-size: 0.86rem; font-weight: 600; }
+.analysis-group-count { display: block; margin-top: 3px; color: #6b7280; font-size: 0.75rem; }
+.analysis-chart-track { position: relative; height: 14px; overflow: hidden; border-radius: 999px; background: #eef1f5; }
+.analysis-chart-bar { position: absolute; top: 0; height: 100%; border-radius: inherit; }
+.analysis-chart-bar.high { background: #d94d4d; }
+.analysis-chart-bar.low { background: #168a78; }
+.analysis-zero-line, .analysis-benchmark-line { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 1px solid #d1d5db; }
+.analysis-benchmark-line { z-index: 1; border-left: 2px dashed #42526b; }
+.analysis-chart-value { white-space: nowrap; text-align: right; font-size: 0.85rem; font-weight: 700; }
+.analysis-chart-axis { display: flex; justify-content: space-between; margin: 8px 76px 0 200px; color: #6b7280; font-size: 0.72rem; }
+.analysis-chart-empty { padding: 24px 8px; color: #6b7280; text-align: center; }
+.analysis-chart-tooltip { position: fixed; z-index: 1000; max-width: 320px; padding: 10px 12px; border-radius: 8px; background: #142238; color: white; box-shadow: 0 8px 24px #0f172a33; font-size: 0.82rem; line-height: 1.5; pointer-events: none; white-space: pre-line; }
+.analysis-chart-tooltip[hidden] { display: none; }
+.analysis-chart-legend { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 8px 0; color: #6b7280; font-size: 0.82rem; }
+.analysis-legend-line { display: inline-block; width: 28px; margin-right: 6px; border-top: 2px dashed #42526b; vertical-align: middle; }
 .error { color: #991b1b; font-weight: bold; }
 .warning { color: #92400e; font-weight: bold; }
 @media (max-width: 760px) { .coverage-row { grid-template-columns: 1fr; } .coverage-value { text-align: left; } }
 @media (max-width: 520px) { .metric-visualization { grid-template-columns: 1fr; } .metric-donut { margin: 0 auto 12px; } }
+@media (max-width: 860px) { .analysis-chart-grid { grid-template-columns: 1fr; } .analysis-chart-axis { margin-left: min(200px, 30vw); } }
+@media (max-width: 520px) { .analysis-chart-row { grid-template-columns: minmax(90px, 1fr) minmax(60px, 1.2fr) auto; gap: 7px; } .analysis-chart-axis { margin-left: 30%; margin-right: 54px; } }
 @media (max-width: 600px) { main { padding: 18px 10px; } section { padding: 10px; } }
 </style>"""
 
@@ -619,8 +647,10 @@ def render_project_report_html(
     order_level_dataset_link,
     customer_experience_summary=None,
     customer_experience_metrics_link=None,
+    customer_experience_analysis=None,
+    customer_experience_analysis_link=None,
 ):
-    '''Assembles the four analysis sections into the project HTML report.
+    '''Assembles the four report sections into the project HTML report.
 
     Args:
         report: Structured data-quality findings and profiles.
@@ -630,6 +660,8 @@ def render_project_report_html(
         order_level_dataset_link: Relative link to the order-level CSV.
         customer_experience_summary: Optional list of metric results.
         customer_experience_metrics_link: Optional relative link to the metrics CSV.
+        customer_experience_analysis: Optional grouped metric analysis results.
+        customer_experience_analysis_link: Optional relative link to the analysis CSV.
 
     Returns:
         A complete HTML document as a string.
@@ -658,7 +690,7 @@ def render_project_report_html(
         'onclick="showReportTab(\'order-level-panel\', this)">Order-Level Dataset</button>',
         '<button id="customer-metrics-tab" class="tab-button" type="button" role="tab" '
         'aria-selected="false" aria-controls="customer-metrics-panel" '
-        'onclick="showReportTab(\'customer-metrics-panel\', this)">Customer Experience Metrics</button>',
+        'onclick="showReportTab(\'customer-metrics-panel\', this)">Customer Experience</button>',
         "</div>",
         '<section id="relationships-panel" class="tab-panel" role="tabpanel" '
         'aria-labelledby="relationships-tab">',
@@ -681,6 +713,14 @@ def render_project_report_html(
         build_customer_metrics_report(
             customer_experience_summary or [],
             customer_experience_metrics_link or "",
+        ),
+        (
+            build_customer_experience_analysis_report(
+                customer_experience_analysis,
+                customer_experience_analysis_link or "",
+            )
+            if customer_experience_analysis is not None
+            else ""
         ),
         "</section>",
         """<script>
@@ -1039,6 +1079,438 @@ def build_customer_metrics_report(summary, metrics_dataset_link):
             _render_metrics_table(summary),
             '<p class="muted">The downloadable order-level metrics table supports analysis; '
             "it is not a prediction-ready dataset.</p>",
+        ]
+    )
+    return "".join(sections)
+
+
+def build_customer_experience_analysis_report(analysis, analysis_dataset_link):
+    '''Renders an interactive grouped comparison chart in the customer-experience area.
+
+    Args:
+        analysis: Group summary rows, overall metrics, and dimension definitions.
+        analysis_dataset_link: Relative link to the downloadable analysis CSV.
+
+    Returns:
+        HTML markup with metric and dimension selectors, chart, and hover details.
+    '''
+    logger.info("Rendering the interactive customer-experience comparison chart.")
+    metrics = [
+        {
+            "key": "low_review_rate_percent",
+            "label": "Low-review rate (scores 1-2)",
+            "unit": "percent",
+            "bounded": True,
+            "numerator_key": "low_review_count",
+            "denominator_key": "reviewed_delivered_orders",
+            "population_label": "eligible delivered orders",
+        },
+        {
+            "key": "average_review_score",
+            "label": "Average review score",
+            "unit": "score",
+            "numerator_key": None,
+            "denominator_key": "reviewed_delivered_orders",
+            "population_label": "reviewed delivered orders",
+        },
+        {
+            "key": "on_time_rate_percent",
+            "label": "On-time delivery rate",
+            "unit": "percent",
+            "bounded": True,
+            "numerator_key": "on_time_orders",
+            "denominator_key": "delivery_comparison_orders",
+            "population_label": "delivered orders with both timestamps",
+        },
+        {
+            "key": "late_delivery_rate_percent",
+            "label": "Late-delivery rate",
+            "unit": "percent",
+            "bounded": True,
+            "numerator_key": "late_orders",
+            "denominator_key": "delivery_comparison_orders",
+            "population_label": "delivered orders with both timestamps",
+        },
+        {
+            "key": "cancellation_rate_percent",
+            "label": "Cancellation rate",
+            "unit": "percent",
+            "bounded": True,
+            "numerator_key": "cancelled_orders",
+            "denominator_key": "known_status_orders",
+            "population_label": "orders with known status",
+        },
+        {
+            "key": "average_delay_days",
+            "label": "Average delivery delay",
+            "unit": "days",
+            "numerator_key": None,
+            "denominator_key": "late_orders_with_valid_delay",
+            "population_label": "late delivered orders",
+        },
+        {
+            "key": "average_delivery_time_days",
+            "label": "Delivery time from purchase to arrival",
+            "unit": "days",
+            "numerator_key": None,
+            "denominator_key": "delivered_orders_with_timestamps",
+            "population_label": "delivered orders with both timestamps",
+        },
+        {
+            "key": "average_freight_share_percent",
+            "label": "Freight value share of order value",
+            "unit": "percent",
+            "bounded": False,
+            "numerator_key": None,
+            "denominator_key": "orders_with_valid_freight_values",
+            "population_label": "orders with valid item and freight values",
+        },
+        {
+            "key": "repeat_customer_rate_percent",
+            "label": "Repeat-customer rate",
+            "unit": "percent",
+            "numerator_key": "repeat_customers",
+            "denominator_key": "customers",
+            "population_label": "eligible customers",
+        },
+    ]
+    chart_data = {
+        "summary_rows": analysis["summary_rows"],
+        "overall_summary": analysis["overall_summary"],
+        "dimension_definitions": analysis["dimension_definitions"],
+        "metrics": metrics,
+    }
+    chart_data_json = json.dumps(
+        chart_data,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    # Keep data-derived labels inside the JSON script element, not executable JavaScript.
+    chart_data_json = (
+        chart_data_json.replace("&", "\\u0026")
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+    dimension_options = "".join(
+        f'<option value="{html.escape(item["dimension"], quote=True)}">'
+        f'{html.escape(item["dimension"])}</option>'
+        for item in analysis["dimension_definitions"]
+    )
+    metric_options = "".join(
+        f'<option value="{html.escape(metric["key"], quote=True)}">'
+        f'{html.escape(metric["label"])}</option>'
+        for metric in metrics
+    )
+    sections = [
+        "<h2>Descriptive Comparisons</h2>",
+        '<p class="muted">Select a grouping and metric to compare the five highest and '
+        "five lowest groups. Hover over or focus a bar to see its eligible population "
+        "and the overall benchmark. Results are descriptive associations, not evidence of causes.</p>",
+        '<div class="analysis-controls">',
+        '<label class="analysis-control" for="analysis-dimension-select">Group by',
+        '<select id="analysis-dimension-select" aria-label="Group by">',
+        dimension_options,
+        "</select></label>",
+        '<label class="analysis-control" for="analysis-metric-select">Metric',
+        '<select id="analysis-metric-select" aria-label="Metric">',
+        metric_options,
+        "</select></label>",
+        '<label class="analysis-control" for="analysis-minimum-select">Minimum eligible sample',
+        '<select id="analysis-minimum-select" aria-label="Minimum eligible sample">',
+        '<option value="0">No minimum</option>',
+        '<option value="30" selected>30 eligible</option>',
+        '<option value="50">50 eligible</option>',
+        '<option value="100">100 eligible</option>',
+        "</select></label>",
+    ]
+    if analysis_dataset_link:
+        sections.append(
+            f'<a class="analysis-download" href="{html.escape(analysis_dataset_link, quote=True)}" download>'
+            "Download full CSV</a>"
+        )
+    sections.extend(
+        [
+            "</div>",
+            '<p id="analysis-dimension-definition" class="muted"></p>',
+            '<p id="analysis-overall-benchmark" class="analysis-overall" aria-live="polite"></p>',
+            '<div class="analysis-chart-legend"><span><i class="analysis-legend-line"></i>Overall benchmark</span>'
+            "<span>Counts and denominators are metric-specific.</span></div>",
+            '<div class="analysis-chart-grid" id="customer-experience-analysis-chart">',
+            '<section class="analysis-chart-panel" aria-live="polite">',
+            '<h3 id="analysis-high-heading">Highest values</h3>',
+            '<div id="analysis-high-groups"></div>',
+            '<div id="analysis-high-axis" class="analysis-chart-axis"></div>',
+            "</section>",
+            '<section class="analysis-chart-panel" aria-live="polite">',
+            '<h3 id="analysis-low-heading">Lowest values</h3>',
+            '<div id="analysis-low-groups"></div>',
+            '<div id="analysis-low-axis" class="analysis-chart-axis"></div>',
+            "</section>",
+            "</div>",
+            '<div id="analysis-chart-tooltip" class="analysis-chart-tooltip" role="tooltip" hidden></div>',
+            f'<script type="application/json" id="customer-experience-analysis-data">{chart_data_json}</script>',
+            """<script>
+(function() {
+    const dataElement = document.getElementById("customer-experience-analysis-data");
+    const data = JSON.parse(dataElement.textContent);
+    const dimensionSelect = document.getElementById("analysis-dimension-select");
+    const metricSelect = document.getElementById("analysis-metric-select");
+    const minimumSelect = document.getElementById("analysis-minimum-select");
+    const dimensionDescription = document.getElementById("analysis-dimension-definition");
+    const overallElement = document.getElementById("analysis-overall-benchmark");
+    const tooltip = document.getElementById("analysis-chart-tooltip");
+    const highHeading = document.getElementById("analysis-high-heading");
+    const lowHeading = document.getElementById("analysis-low-heading");
+    const highGroups = document.getElementById("analysis-high-groups");
+    const lowGroups = document.getElementById("analysis-low-groups");
+    const highAxis = document.getElementById("analysis-high-axis");
+    const lowAxis = document.getElementById("analysis-low-axis");
+
+    function formatValue(value, metric) {
+        if (value === null || !Number.isFinite(Number(value))) {
+            return "N/A";
+        }
+        const number = Number(value);
+        if (metric.unit === "percent") {
+            return number.toFixed(2) + "%";
+        }
+        if (metric.unit === "score") {
+            return number.toFixed(2) + " / 5";
+        }
+        return number.toFixed(2) + " days";
+    }
+
+    function sampleCount(row, metric) {
+        return Number(row[metric.denominator_key]) || 0;
+    }
+
+    function populationText(row, metric) {
+        const denominator = sampleCount(row, metric).toLocaleString();
+        if (metric.numerator_key) {
+            const numerator = Number(row[metric.numerator_key] || 0).toLocaleString();
+            return numerator + " / " + denominator + " " + metric.population_label;
+        }
+        return "n = " + denominator + " " + metric.population_label;
+    }
+
+    function chartScale(values, metric) {
+        if (metric.unit === "score") {
+            return { minimum: 0, maximum: 5 };
+        }
+        if (metric.unit === "percent" && metric.bounded) {
+            const maximumValue = Math.max(0, ...values);
+            return {
+                minimum: 0,
+                maximum: Math.min(100, Math.max(10, Math.ceil(maximumValue / 10) * 10))
+            };
+        }
+        if (metric.unit === "percent") {
+            const minimumValue = Math.min(0, ...values);
+            const maximumValue = Math.max(0, ...values);
+            let minimum = minimumValue < 0 ? Math.floor(minimumValue / 10) * 10 : 0;
+            let maximum = maximumValue > 0 ? Math.ceil(maximumValue / 10) * 10 : 10;
+            if (minimum === maximum) {
+                maximum = minimum + 10;
+            }
+            return { minimum: minimum, maximum: maximum };
+        }
+        const minimumValue = Math.min(0, ...values);
+        const maximumValue = Math.max(0, ...values);
+        let minimum = minimumValue < 0 ? Math.floor(minimumValue) : 0;
+        let maximum = maximumValue > 0 ? Math.ceil(maximumValue) : 1;
+        if (minimum === maximum) {
+            maximum = minimum + 1;
+        }
+        return { minimum: minimum, maximum: maximum };
+    }
+
+    function formatAxis(value, metric) {
+        if (metric.unit === "percent") {
+            return (Math.abs(value) < 10 ? value.toFixed(1) : Math.round(value)) + "%";
+        }
+        if (metric.unit === "score") {
+            return value.toFixed(1);
+        }
+        return value.toFixed(1) + "d";
+    }
+
+    function showTooltip(event, row, dimension, metric, overallValue) {
+        const details = [
+            dimension + ": " + row.group,
+            metric.label + ": " + formatValue(row[metric.key], metric),
+            populationText(row, metric),
+            "Overall: " + formatValue(overallValue, metric)
+        ];
+        tooltip.textContent = details.join("\\n");
+        tooltip.hidden = false;
+        const position = event.type === "focus" || event.type === "blur"
+            ? event.currentTarget.getBoundingClientRect()
+            : { right: event.clientX, bottom: event.clientY };
+        const left = Math.min(position.right + 12, window.innerWidth - 340);
+        const top = Math.min(position.bottom + 12, window.innerHeight - 110);
+        tooltip.style.left = Math.max(8, left) + "px";
+        tooltip.style.top = Math.max(8, top) + "px";
+    }
+
+    function appendAxis(axis, scale) {
+        while (axis.firstChild) {
+            axis.removeChild(axis.firstChild);
+        }
+        for (let index = 0; index <= 4; index += 1) {
+            const tick = document.createElement("span");
+            const value = scale.minimum
+                + (scale.maximum - scale.minimum) * index / 4;
+            tick.textContent = formatAxis(value, scale.metric);
+            axis.appendChild(tick);
+        }
+    }
+
+    function appendGroups(container, axis, rows, color, dimension, metric, scale, overallValue) {
+        while (container.firstChild) {
+            container.removeChild(container.firstChild);
+        }
+        if (!rows.length) {
+            const empty = document.createElement("p");
+            empty.className = "analysis-chart-empty";
+            empty.textContent = "No groups meet this metric's eligible-sample filter.";
+            container.appendChild(empty);
+            axis.textContent = "";
+            return;
+        }
+
+        const range = scale.maximum - scale.minimum;
+        const zeroPosition = (0 - scale.minimum) / range * 100;
+        rows.forEach(function(row) {
+            const rowElement = document.createElement("div");
+            rowElement.className = "analysis-chart-row";
+            rowElement.tabIndex = 0;
+            const label = document.createElement("span");
+            const groupName = document.createElement("span");
+            groupName.className = "analysis-group-name";
+            groupName.textContent = row.group;
+            const groupCount = document.createElement("span");
+            groupCount.className = "analysis-group-count";
+            groupCount.textContent = populationText(row, metric);
+            label.appendChild(groupName);
+            label.appendChild(groupCount);
+
+            const track = document.createElement("span");
+            track.className = "analysis-chart-track";
+            const zeroLine = document.createElement("span");
+            zeroLine.className = "analysis-zero-line";
+            zeroLine.style.left = zeroPosition + "%";
+            track.appendChild(zeroLine);
+            if (overallValue !== null && Number.isFinite(Number(overallValue))) {
+                const benchmark = document.createElement("span");
+                benchmark.className = "analysis-benchmark-line";
+                benchmark.style.left = (
+                    (Number(overallValue) - scale.minimum) / range * 100
+                ) + "%";
+                track.appendChild(benchmark);
+            }
+
+            const value = Number(row[metric.key]);
+            const valuePosition = (value - scale.minimum) / range * 100;
+            const bar = document.createElement("span");
+            bar.className = "analysis-chart-bar " + color;
+            bar.style.left = Math.min(zeroPosition, valuePosition) + "%";
+            bar.style.width = Math.abs(valuePosition - zeroPosition) + "%";
+            track.appendChild(bar);
+
+            const valueLabel = document.createElement("span");
+            valueLabel.className = "analysis-chart-value";
+            valueLabel.textContent = formatValue(value, metric);
+            rowElement.appendChild(label);
+            rowElement.appendChild(track);
+            rowElement.appendChild(valueLabel);
+
+            const tooltipLabel = [
+                dimension + ": " + row.group,
+                metric.label + ": " + formatValue(value, metric),
+                populationText(row, metric),
+                "Overall: " + formatValue(overallValue, metric)
+            ].join("\\n");
+            rowElement.setAttribute("aria-label", tooltipLabel);
+            rowElement.title = tooltipLabel;
+            rowElement.addEventListener("mouseenter", function(event) {
+                showTooltip(event, row, dimension, metric, overallValue);
+            });
+            rowElement.addEventListener("mousemove", function(event) {
+                showTooltip(event, row, dimension, metric, overallValue);
+            });
+            rowElement.addEventListener("mouseleave", function() {
+                tooltip.hidden = true;
+            });
+            rowElement.addEventListener("focus", function(event) {
+                showTooltip(event, row, dimension, metric, overallValue);
+            });
+            rowElement.addEventListener("blur", function() {
+                tooltip.hidden = true;
+            });
+            container.appendChild(rowElement);
+        });
+        appendAxis(axis, { minimum: scale.minimum, maximum: scale.maximum, metric: metric });
+    }
+
+    function renderChart() {
+        const dimension = data.dimension_definitions.find(function(item) {
+            return item.dimension === dimensionSelect.value;
+        });
+        const metric = data.metrics.find(function(item) {
+            return item.key === metricSelect.value;
+        });
+        if (!dimension || !metric) {
+            return;
+        }
+
+        const minimum = Number(minimumSelect.value);
+        const candidates = data.summary_rows.filter(function(row) {
+            return row.dimension === dimension.dimension
+                && row[metric.key] !== null
+                && Number(row[metric.denominator_key]) >= minimum;
+        });
+        const allSorted = candidates.slice().sort(function(left, right) {
+            return Number(right[metric.key]) - Number(left[metric.key])
+                || left.group.localeCompare(right.group);
+        });
+        let highest;
+        let lowest;
+        if (allSorted.length <= 10) {
+            const highestCount = Math.ceil(allSorted.length / 2);
+            highest = allSorted.slice(0, highestCount);
+            lowest = allSorted.slice(highestCount).reverse();
+        } else {
+            highest = allSorted.slice(0, 5);
+            lowest = allSorted.slice(-5).reverse();
+        }
+
+        const overallValue = data.overall_summary[metric.key];
+        const scaleValues = candidates.map(function(row) {
+            return Number(row[metric.key]);
+        });
+        if (overallValue !== null && Number.isFinite(Number(overallValue))) {
+            scaleValues.push(Number(overallValue));
+        }
+        const scale = chartScale(scaleValues, metric);
+        const metricKind = metric.unit === "percent" ? "rate" : "value";
+        highHeading.textContent = "Highest " + metricKind + "s (" + highest.length + ")";
+        lowHeading.textContent = "Lowest " + metricKind + "s (" + lowest.length + ")";
+        dimensionDescription.textContent = dimension.definition;
+        overallElement.textContent = "Overall " + metric.label + ": "
+            + formatValue(overallValue, metric) + " ("
+            + populationText(data.overall_summary, metric) + ")";
+        appendGroups(highGroups, highAxis, highest, "high", dimension.dimension, metric, scale, overallValue);
+        appendGroups(lowGroups, lowAxis, lowest, "low", dimension.dimension, metric, scale, overallValue);
+    }
+
+    dimensionSelect.addEventListener("change", renderChart);
+    metricSelect.addEventListener("change", renderChart);
+    minimumSelect.addEventListener("change", renderChart);
+    renderChart();
+})();
+</script>""",
         ]
     )
     return "".join(sections)
