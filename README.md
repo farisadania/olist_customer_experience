@@ -6,6 +6,20 @@ The current pipeline downloads and profiles the source data, checks data quality
 
 Report in progress: https://farisadania.github.io/olist_customer_experience/olist_customer_experience_report.html
 
+## How the current pipeline is organized
+
+The pipeline runs these stages in order:
+
+1. **Download the source data** — `run_customer_experience_pipeline.py` retrieves the Olist dataset through KaggleHub.
+2. **Load the source tables** — the pipeline reads the required CSV files and the geolocation ZIP-prefix lookup.
+3. **Establish dataset relationships** — `data_relationships.py` describes and measures how the source tables connect.
+4. **Build data-quality checks** — `data_quality.py` profiles columns and returns structured findings, date checks, and metric-readiness counts.
+5. **Create the order-level dataset** — `order_level_dataset.py` aggregates items, payments, reviews, and customer details to one row per order.
+6. **Calculate customer-experience metrics** — `customer_experience_metrics.py` adds per-order metric fields and summarizes the results.
+7. **Build report outputs** — `data_quality_report_outputs.py` writes JSON, text, and CSV files, while `build_reports.py` assembles the HTML report.
+
+`build_reports.py` has separate builders for dataset relationships, data quality, the order-level dataset, and customer-experience metrics, then combines them into the four-tab HTML report. The modeling work in the roadmap is not implemented yet; when added, it should have distinct steps for preparing a leakage-safe modeling table, splitting by time, preprocessing, training, and evaluation.
+
 ## Project goals and roadmap
 
 ### 1. Define the business problem
@@ -405,8 +419,8 @@ The affected rows are relevant to calculations of the corresponding elapsed time
 
 ## Project status and next steps
 
-- The quality checks and investigation exports are implemented in [`src/data_quality_report.py`](src/data_quality_report.py).
-- Order-level aggregation is implemented in [`src/order_level_features.py`](src/order_level_features.py).
+- The quality checks and investigation exports are implemented in [`src/data_quality.py`](src/data_quality.py).
+- Order-level aggregation is implemented in [`src/order_level_dataset.py`](src/order_level_dataset.py).
 - Customer-experience metric calculations are implemented in [`src/customer_experience_metrics.py`](src/customer_experience_metrics.py).
 - Dataset loading, report generation, and feature export are implemented in [`src/run_customer_experience_pipeline.py`](src/run_customer_experience_pipeline.py).
 - No source rows are removed or corrected; findings trigger investigation, not automatic cleaning.

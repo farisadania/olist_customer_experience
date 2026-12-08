@@ -3,8 +3,8 @@ import unittest
 
 import pandas as pd
 
-from src.data_quality_report import _render_order_level_report
-from src.order_level_features import build_order_level_dataset
+from src.build_reports import build_order_level_report
+from src.order_level_dataset import build_order_level_dataset
 
 
 logger = logging.getLogger(__name__)
@@ -140,7 +140,7 @@ class OrderLevelFeatureTests(unittest.TestCase):
 
     def test_logs_and_reraises_processing_errors(self):
         logger.info("Testing processing error logging and propagation.")
-        with self.assertLogs("src.order_level_features", level="ERROR") as logs:
+        with self.assertLogs("src.order_level_dataset", level="ERROR") as logs:
             with self.assertRaises(ValueError):
                 build_order_level_dataset({})
 
@@ -165,7 +165,7 @@ class OrderLevelFeatureTests(unittest.TestCase):
             }
         )
 
-        report_html = _render_order_level_report(
+        report_html = build_order_level_report(
             dataset,
             ["order_id", "customer_state"],
             "order_level_features.csv",

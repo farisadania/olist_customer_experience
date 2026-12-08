@@ -12,13 +12,17 @@ import pandas as pd
 import logging
 from pathlib import Path
 if __package__:
-    from .data_quality_report import build_cleaning_report, write_cleaning_report
+    from .data_quality import build_data_quality_check
+    from .data_quality_report_outputs import write_cleaning_report
+    from .data_relationships import establish_dataset_relationships
     from .customer_experience_metrics import build_customer_experience_metrics
-    from .order_level_features import build_order_level_dataset
+    from .order_level_dataset import build_order_level_dataset
 else:
-    from data_quality_report import build_cleaning_report, write_cleaning_report
+    from data_quality import build_data_quality_check
+    from data_quality_report_outputs import write_cleaning_report
+    from data_relationships import establish_dataset_relationships
     from customer_experience_metrics import build_customer_experience_metrics
-    from order_level_features import build_order_level_dataset
+    from order_level_dataset import build_order_level_dataset
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +30,7 @@ logger = logging.getLogger(__name__)
 logging.basicConfig(filename='logger.log', level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger.info("===================== Running Customer Experience Pipeline =====================")
 
-# Download the complete dataset folder from KaggleHub.
+# Step 1: Download the complete dataset folder from KaggleHub.
 path = kagglehub.dataset_download("olistbr/brazilian-ecommerce")
 logger.info("Path to dataset files: %s", path)
 dataset_dir = Path(path)
@@ -63,7 +67,7 @@ dataset_to_name_dict = {
     "product_category_name_translation.csv": "category_translation",
 }
 
-# Load each source table and retain its filename for the report.
+# Step 2: Load the source tables and retain filenames for the report.
 all_datasets = {}
 dataset_filenames = {}
 for filename, variablename in dataset_to_name_dict.items():
@@ -84,9 +88,19 @@ geolocation_zip_prefixes = set(
     )["geolocation_zip_code_prefix"].dropna()
 )
 
-# Build the source quality report before creating the derived feature dataset.
-report = build_cleaning_report(all_datasets, dataset_dir, dataset_filenames)
+# Step 3: Establish and quantify the relationships between source datasets.
+relationship_analysis = establish_dataset_relationships(
+    all_datasets,
+    geolocation_zip_prefixes,
+)
+
+# Step 4: Build data-quality checks before deriving analytical features.
+report = build_data_quality_check(all_datasets, dataset_dir, dataset_filenames)
+
+# Step 5: Aggregate source tables to one row per order.
 order_level_dataset = build_order_level_dataset(all_datasets)
+
+# Step 6: Calculate descriptive customer-experience metrics.
 customer_experience_metrics, customer_experience_summary = (
     build_customer_experience_metrics(all_datasets, order_level_dataset)
 )
@@ -94,6 +108,7 @@ logger.info(
     "Calculated %s customer-experience summary metrics.",
     len(customer_experience_summary),
 )
+# Step 7: Save the analytical datasets for later analysis and modeling.
 processed_data_dir = Path(__file__).resolve().parent.parent / "data" / "processed"
 processed_data_dir.mkdir(parents=True, exist_ok=True)
 order_level_dataset_path = processed_data_dir / "order_level_features.csv"
@@ -121,14 +136,14 @@ logger.info(
     f"{len(customer_experience_metrics):,}",
 )
 
-# Generate the project report with all four views.
+# Step 8: Write report files and generate the HTML views.
 report_paths = write_cleaning_report(
     report=report,
     output_dir=Path(__file__).resolve().parent.parent / "reports",
     datasets=all_datasets,
+    relationship_analysis=relationship_analysis,
     order_level_dataset=order_level_dataset,
     order_level_dataset_path=order_level_dataset_path,
-    geolocation_zip_prefixes=geolocation_zip_prefixes,
     customer_experience_summary=customer_experience_summary,
     customer_experience_metrics_path=customer_experience_metrics_path,
 )

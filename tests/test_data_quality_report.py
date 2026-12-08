@@ -4,11 +4,12 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.data_quality_report import (
+from src.data_quality import (
     _add_issue,
-    _render_html_report,
-    build_cleaning_report,
+    build_data_quality_check,
 )
+from src.build_reports import build_reports
+from src.data_relationships import establish_dataset_relationships
 
 
 logger = logging.getLogger(__name__)
@@ -187,7 +188,7 @@ class DataQualityReportTests(unittest.TestCase):
 
     def test_quality_checks_and_metric_readiness(self):
         logger.info("Testing data quality checks and metric readiness.")
-        report = build_cleaning_report(
+        report = build_data_quality_check(
             self.datasets,
             Path("."),
             self.dataset_filenames,
@@ -233,7 +234,7 @@ class DataQualityReportTests(unittest.TestCase):
 
     def test_html_report_documents_readiness_and_cleaning_decisions(self):
         logger.info("Testing data quality report documentation.")
-        report = build_cleaning_report(
+        report = build_data_quality_check(
             self.datasets,
             Path("."),
             self.dataset_filenames,
@@ -248,9 +249,11 @@ class DataQualityReportTests(unittest.TestCase):
             }
         )
 
-        report_html = _render_html_report(
+        relationship_analysis = establish_dataset_relationships(self.datasets)
+        report_html = build_reports(
             report,
             self.datasets,
+            relationship_analysis,
             order_level_dataset,
             "../data/processed/order_level_features.csv",
         )
@@ -258,15 +261,11 @@ class DataQualityReportTests(unittest.TestCase):
         self.assertIn("Metric readiness", report_html)
         self.assertIn("Recommended data handling", report_html)
         self.assertIn(
-            "This dataset is a shared starting point for customer-experience metrics and prediction",
+            "This is the shared starting point for customer-experience metrics and prediction.",
             report_html,
         )
         self.assertIn(
-            "define the target as 1 for review scores of 1 or 2",
-            report_html,
-        )
-        self.assertIn(
-            "use only features available by the prediction point",
+            "Item and payment records are aggregated separately before joining to avoid multiplying values.",
             report_html,
         )
         self.assertIn(
@@ -274,7 +273,7 @@ class DataQualityReportTests(unittest.TestCase):
             report_html,
         )
         self.assertIn(
-            "We should preserve source rows and columns during profiling.",
+            "Preserve source rows and columns during profiling.",
             report_html,
         )
         self.assertIn(

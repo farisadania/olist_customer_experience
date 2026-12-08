@@ -3,10 +3,8 @@ import unittest
 
 import pandas as pd
 
-from src.customer_experience_metrics import (
-    build_customer_experience_metrics,
-    render_customer_experience_metrics_report,
-)
+from src.customer_experience_metrics import build_customer_experience_metrics
+from src.build_reports import build_customer_metrics_report
 
 
 logger = logging.getLogger(__name__)
@@ -156,7 +154,7 @@ class CustomerExperienceMetricsTests(unittest.TestCase):
             self.datasets,
             self.order_level_dataset,
         )
-        report_html = render_customer_experience_metrics_report(
+        report_html = build_customer_metrics_report(
             summary,
             "../data/processed/customer_experience_metrics.csv",
         )
