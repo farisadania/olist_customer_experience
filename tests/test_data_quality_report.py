@@ -291,6 +291,25 @@ class DataQualityReportTests(unittest.TestCase):
             customer_experience_analysis_link=(
                 "../data/processed/customer_experience_analysis.csv"
             ),
+            customer_experience_associations={
+                "overall_low_review_rate_percent": 12.5,
+                "overall_low_review_ci_percent": (12.0, 13.0),
+                "comparison_rows": [],
+                "model_rows": [],
+                "factor_summaries": [],
+                "model_summary": {
+                    "target_low_review_orders": 1,
+                    "target_orders": 8,
+                    "model_orders": 7,
+                    "customer_clusters": 6,
+                    "excluded_orders": 1,
+                    "category_minimum_orders": 100,
+                    "non_estimable_factors": [],
+                },
+            },
+            customer_experience_associations_link=(
+                "../data/processed/customer_experience_associations.csv"
+            ),
         )
 
         self.assertIn("Metric readiness", report_html)
@@ -319,8 +338,14 @@ class DataQualityReportTests(unittest.TestCase):
         self.assertIn("Low-review rate", report_html)
         self.assertIn("canceled", report_html)
         self.assertIn("<h2>Descriptive Comparisons</h2>", report_html)
+        self.assertIn("<h2>Investigating Potential Root Causes</h2>", report_html)
+        self.assertIn("customer-clustered standard errors", report_html)
         self.assertIn(
             "../data/processed/customer_experience_analysis.csv",
+            report_html,
+        )
+        self.assertIn(
+            "../data/processed/customer_experience_associations.csv",
             report_html,
         )
 

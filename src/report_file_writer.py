@@ -198,6 +198,8 @@ def write_report_files(
     customer_experience_metrics_path=None,
     customer_experience_analysis=None,
     customer_experience_analysis_path=None,
+    customer_experience_associations=None,
+    customer_experience_associations_path=None,
 ):
     '''Writes the project HTML report and organized relationship and quality outputs.
 
@@ -212,6 +214,8 @@ def write_report_files(
         customer_experience_metrics_path: Optional path where the order-level metrics CSV is written.
         customer_experience_analysis: Optional grouped customer-experience results.
         customer_experience_analysis_path: Optional path to the grouped analysis CSV.
+        customer_experience_associations: Optional low-review association results.
+        customer_experience_associations_path: Optional path to the associations CSV.
 
     Returns:
         A tuple containing JSON, text, HTML, quality CSV, check-specific CSV, and
@@ -240,6 +244,13 @@ def write_report_files(
     customer_experience_analysis_link = (
         Path(os.path.relpath(customer_experience_analysis_path, reports_dir)).as_posix()
         if customer_experience_analysis_path is not None
+        else ""
+    )
+    customer_experience_associations_link = (
+        Path(
+            os.path.relpath(customer_experience_associations_path, reports_dir)
+        ).as_posix()
+        if customer_experience_associations_path is not None
         else ""
     )
     csv_path = quality_dir / "data_quality_findings.csv"
@@ -370,6 +381,8 @@ def write_report_files(
             customer_experience_metrics_link,
             customer_experience_analysis,
             customer_experience_analysis_link,
+            customer_experience_associations,
+            customer_experience_associations_link,
         ),
         encoding="utf-8",
     )

@@ -421,12 +421,39 @@ tr:last-child td { border-bottom: 0; }
 .analysis-chart-tooltip[hidden] { display: none; }
 .analysis-chart-legend { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 8px 0; color: #6b7280; font-size: 0.82rem; }
 .analysis-legend-line { display: inline-block; width: 28px; margin-right: 6px; border-top: 2px dashed #42526b; vertical-align: middle; }
+.association-visualization { margin: 16px 0 24px; padding: 16px; border: 1px solid #e5e7eb; border-radius: 8px; background: white; }
+.association-visualization h4 { margin: 0 0 8px; }
+.association-visual-control { display: grid; max-width: 420px; gap: 6px; margin: 12px 0; color: #4b5563; font-size: 0.86rem; font-weight: 600; }
+.association-visual-control select { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 7px; background: white; color: #1f2937; font: inherit; }
+.association-chart-legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 10px 0; color: #6b7280; font-size: 0.8rem; }
+.association-legend-bar { display: inline-block; width: 15px; height: 10px; margin-right: 5px; border-radius: 3px; background: #4c78a8; vertical-align: middle; }
+.association-legend-ci { display: inline-block; width: 20px; margin-right: 5px; border-top: 2px solid #142238; vertical-align: middle; }
+.association-legend-benchmark { display: inline-block; height: 13px; margin-right: 7px; border-left: 2px dashed #d94d4d; vertical-align: middle; }
+.association-rate-chart { display: grid; gap: 5px; }
+.association-rate-row { display: grid; grid-template-columns: minmax(130px, 210px) minmax(90px, 1fr) minmax(56px, auto); gap: 12px; align-items: center; min-height: 48px; }
+.association-rate-label { display: block; overflow-wrap: anywhere; font-size: 0.86rem; font-weight: 600; }
+.association-rate-count { display: block; margin-top: 3px; color: #6b7280; font-size: 0.74rem; }
+.association-rate-track { position: relative; height: 17px; overflow: visible; border-radius: 999px; background: #eef1f5; }
+.association-rate-bar { position: absolute; top: 0; left: 0; height: 100%; border-radius: inherit; background: #4c78a8; }
+.association-rate-ci { position: absolute; z-index: 2; top: 50%; height: 2px; background: #142238; transform: translateY(-50%); }
+.association-rate-ci::before, .association-rate-ci::after { position: absolute; top: -3px; height: 8px; border-left: 1px solid #142238; content: ""; }
+.association-rate-ci::before { left: 0; }
+.association-rate-ci::after { right: 0; }
+.association-rate-benchmark { position: absolute; z-index: 3; top: -4px; bottom: -4px; border-left: 2px dashed #d94d4d; }
+.association-rate-value { white-space: nowrap; text-align: right; font-size: 0.85rem; font-weight: 700; }
+.association-rate-axis { display: grid; grid-template-columns: minmax(130px, 210px) minmax(90px, 1fr) minmax(56px, auto); gap: 12px; margin-top: 7px; color: #6b7280; font-size: 0.72rem; }
+.association-rate-axis-values { display: flex; justify-content: space-between; }
+.association-chart-empty { padding: 18px 8px; color: #6b7280; }
+.association-adjusted-summary { margin-top: 18px; padding: 12px 14px; border: 1px solid #dbeafe; border-radius: 8px; background: #eff6ff; }
+.association-adjusted-summary p { margin: 5px 0; }
+.association-adjusted-detail { color: #4b5563; font-size: 0.82rem; }
 .error { color: #991b1b; font-weight: bold; }
 .warning { color: #92400e; font-weight: bold; }
 @media (max-width: 760px) { .coverage-row { grid-template-columns: 1fr; } .coverage-value { text-align: left; } }
 @media (max-width: 520px) { .metric-visualization { grid-template-columns: 1fr; } .metric-donut { margin: 0 auto 12px; } }
 @media (max-width: 860px) { .analysis-chart-grid { grid-template-columns: 1fr; } .analysis-chart-axis { margin-left: min(200px, 30vw); } }
 @media (max-width: 520px) { .analysis-chart-row { grid-template-columns: minmax(90px, 1fr) minmax(60px, 1.2fr) auto; gap: 7px; } .analysis-chart-axis { margin-left: 30%; margin-right: 54px; } }
+@media (max-width: 600px) { .association-rate-row, .association-rate-axis { grid-template-columns: minmax(90px, 1fr) minmax(70px, 1.2fr) auto; gap: 7px; } }
 @media (max-width: 600px) { main { padding: 18px 10px; } section { padding: 10px; } }
 </style>"""
 
@@ -649,6 +676,8 @@ def render_project_report_html(
     customer_experience_metrics_link=None,
     customer_experience_analysis=None,
     customer_experience_analysis_link=None,
+    customer_experience_associations=None,
+    customer_experience_associations_link=None,
 ):
     '''Assembles the four report sections into the project HTML report.
 
@@ -662,6 +691,9 @@ def render_project_report_html(
         customer_experience_metrics_link: Optional relative link to the metrics CSV.
         customer_experience_analysis: Optional grouped metric analysis results.
         customer_experience_analysis_link: Optional relative link to the analysis CSV.
+        customer_experience_associations: Optional low-review association results.
+        customer_experience_associations_link: Optional relative link to the
+            association analysis CSV.
 
     Returns:
         A complete HTML document as a string.
@@ -720,6 +752,14 @@ def render_project_report_html(
                 customer_experience_analysis_link or "",
             )
             if customer_experience_analysis is not None
+            else ""
+        ),
+        (
+            build_customer_experience_association_report(
+                customer_experience_associations,
+                customer_experience_associations_link or "",
+            )
+            if customer_experience_associations is not None
             else ""
         ),
         "</section>",
@@ -1230,6 +1270,517 @@ def build_customer_experience_analysis_report(analysis, analysis_dataset_link):
             f'<a class="analysis-download" href="{html.escape(analysis_dataset_link, quote=True)}" download>'
             "Download full CSV</a>"
         )
+    return _append_interactive_analysis_chart(sections, chart_data_json)
+
+
+def _render_customer_experience_association_visualization(associations):
+    '''Renders selector-driven low-review rates and plain-language model findings.'''
+    logger.info("Rendering interactive association visualization.")
+    comparison_rows_by_factor = {}
+    for row in associations["comparison_rows"]:
+        comparison_rows_by_factor.setdefault(row["factor"], []).append(row)
+    model_rows_by_factor = {}
+    for row in associations["model_rows"]:
+        model_rows_by_factor.setdefault(row["factor"], []).append(row)
+
+    factors = []
+    for factor in associations["factor_summaries"]:
+        chart_groups = [
+            {
+                "group": str(row["group"]),
+                "low_reviews": int(row["low_review_orders"]),
+                "orders": int(row["eligible_orders"]),
+                "rate": float(row["low_review_rate_percent"]),
+                "ci_lower": float(row["rate_ci_lower_percent"]),
+                "ci_upper": float(row["rate_ci_upper_percent"]),
+            }
+            for row in comparison_rows_by_factor.get(factor["factor"], [])
+            if row["eligible_orders"] >= 30
+        ]
+        adjusted_estimates = [
+            {
+                "group": str(row["group"]),
+                "reference": str(row["reference_group"]),
+                "odds_ratio": float(row["adjusted_odds_ratio"]),
+                "ci_lower": float(row["odds_ratio_ci_lower"]),
+                "ci_upper": float(row["odds_ratio_ci_upper"]),
+                "q_value": float(row["q_value"]),
+            }
+            for row in model_rows_by_factor.get(factor["factor"], [])
+        ]
+        factors.append(
+            {
+                "key": factor["key"],
+                "name": factor["factor"],
+                "definition": factor["definition"],
+                "groups": chart_groups,
+                "adjusted": adjusted_estimates,
+            }
+        )
+
+    chart_data = {
+        "overall_rate": float(
+            associations["overall_low_review_rate_percent"]
+        ),
+        "factors": factors,
+    }
+    chart_data_json = json.dumps(
+        chart_data,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    chart_data_json = (
+        chart_data_json.replace("&", "\\u0026")
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+    factor_options = "".join(
+        f'<option value="{html.escape(factor["key"], quote=True)}">'
+        f'{html.escape(factor["name"])}</option>'
+        for factor in factors
+    )
+    sections = [
+        '<div class="association-visualization">',
+        "<h4>Visual overview: low-review rates by group</h4>",
+        '<p class="muted">Each bar shows the share of eligible delivered orders '
+        "with a low review (score 1–2). The dashed line marks the overall rate; "
+        "whiskers show a 95% confidence interval. These observed rates are not "
+        "adjusted for other factors.</p>",
+        '<label class="association-visual-control" for="association-factor-select">',
+        "Choose a factor",
+        '<select id="association-factor-select" aria-label="Choose a factor">',
+        factor_options,
+        "</select></label>",
+        '<p id="association-factor-definition" class="muted" aria-live="polite"></p>',
+        '<div class="association-chart-legend" aria-label="Chart legend">',
+        '<span><i class="association-legend-bar"></i>Low-review rate</span>',
+        '<span><i class="association-legend-ci"></i>95% confidence interval</span>',
+        '<span><i class="association-legend-benchmark"></i>Overall rate</span>',
+        "</div>",
+        '<div id="association-rate-chart" class="association-rate-chart" '
+        'role="list" aria-live="polite"></div>',
+        '<div id="association-rate-axis" class="association-rate-axis" '
+        'aria-hidden="true"></div>',
+        '<p id="association-overall-rate" class="association-adjusted-detail"></p>',
+        '<p id="association-chart-empty" class="association-chart-empty" hidden></p>',
+        '<div id="association-adjusted-summary" class="association-adjusted-summary" '
+        'aria-live="polite"></div>',
+        '<p class="muted">To keep the chart readable, factors with more than ten '
+        "groups show the five highest and five lowest observed rates (at least "
+        "30 eligible orders per group). The full results remain in the CSV.</p>",
+        '<script type="application/json" id="association-chart-data">'
+        f"{chart_data_json}</script>",
+        """<script>
+(() => {
+    const data = JSON.parse(document.getElementById("association-chart-data").textContent);
+    const factorSelect = document.getElementById("association-factor-select");
+    const definition = document.getElementById("association-factor-definition");
+    const chart = document.getElementById("association-rate-chart");
+    const axis = document.getElementById("association-rate-axis");
+    const overallRate = document.getElementById("association-overall-rate");
+    const emptyMessage = document.getElementById("association-chart-empty");
+    const adjustedSummary = document.getElementById("association-adjusted-summary");
+
+    function clamp(value, minimum, maximum) {
+        return Math.max(minimum, Math.min(maximum, value));
+    }
+
+    function formatQValue(value) {
+        return value < 0.001 ? "<0.001" : value.toFixed(3);
+    }
+
+    function describeOddsRatio(value) {
+        if (value >= 1.5) {
+            return `${value.toFixed(1)} times the odds`;
+        }
+        if (value >= 1) {
+            return `${Math.round((value - 1) * 100)}% higher odds`;
+        }
+        return `${Math.round((1 - value) * 100)}% lower odds`;
+    }
+
+    function renderAdjustedSummary(factor) {
+        adjustedSummary.textContent = "";
+        const heading = document.createElement("strong");
+        heading.textContent = "Adjusted comparison";
+        adjustedSummary.appendChild(heading);
+
+        if (!factor.adjusted.length) {
+            const message = document.createElement("p");
+            message.textContent = "No adjusted estimate is available for this factor.";
+            adjustedSummary.appendChild(message);
+            return;
+        }
+
+        const significant = factor.adjusted.filter((estimate) =>
+            estimate.q_value < 0.05
+        );
+        if (!significant.length) {
+            const message = document.createElement("p");
+            message.textContent = (
+                "No group comparison for this factor showed clear evidence after "
+                + "accounting for the other factors and adjusting for multiple comparisons."
+            );
+            adjustedSummary.appendChild(message);
+            const closest = factor.adjusted.slice().sort(
+                (left, right) => left.q_value - right.q_value
+            )[0];
+            const detail = document.createElement("p");
+            detail.className = "association-adjusted-detail";
+            detail.textContent = (
+                `Closest estimate: ${closest.group} vs ${closest.reference}; `
+                + `adjusted odds ratio ${closest.odds_ratio.toFixed(2)}, `
+                + `FDR q ${formatQValue(closest.q_value)}.`
+            );
+            adjustedSummary.appendChild(detail);
+            return;
+        }
+
+        const higher = significant
+            .filter((estimate) => estimate.odds_ratio > 1)
+            .sort((left, right) => right.odds_ratio - left.odds_ratio)[0];
+        const lower = significant
+            .filter((estimate) => estimate.odds_ratio < 1)
+            .sort((left, right) => left.odds_ratio - right.odds_ratio)[0];
+        const highlights = [];
+        if (higher) {
+            highlights.push(higher);
+        }
+        if (lower && (!higher || lower.group !== higher.group)) {
+            highlights.push(lower);
+        }
+        if (!highlights.length) {
+            highlights.push(significant[0]);
+        }
+
+        highlights.forEach((estimate) => {
+            const statement = document.createElement("p");
+            statement.textContent = (
+                `After adjustment, ${estimate.group} had `
+                + `${describeOddsRatio(estimate.odds_ratio)} of a low review `
+                + `compared with ${estimate.reference}.`
+            );
+            adjustedSummary.appendChild(statement);
+            const detail = document.createElement("p");
+            detail.className = "association-adjusted-detail";
+            detail.textContent = (
+                `Adjusted odds ratio ${estimate.odds_ratio.toFixed(2)} `
+                + `(95% CI ${estimate.ci_lower.toFixed(2)}–`
+                + `${estimate.ci_upper.toFixed(2)}); `
+                + `FDR q ${formatQValue(estimate.q_value)}.`
+            );
+            adjustedSummary.appendChild(detail);
+        });
+    }
+
+    function renderChart() {
+        const factor = data.factors.find(
+            (item) => item.key === factorSelect.value
+        );
+        chart.textContent = "";
+        axis.textContent = "";
+        emptyMessage.hidden = true;
+        adjustedSummary.textContent = "";
+        if (!factor) {
+            return;
+        }
+        definition.textContent = factor.definition;
+
+        const orderedGroups = factor.groups.slice().sort(
+            (left, right) =>
+                left.rate - right.rate || left.group.localeCompare(right.group)
+        );
+        let visibleGroups = orderedGroups;
+        if (orderedGroups.length > 10) {
+            const selectedGroups = new Set([
+                ...orderedGroups.slice(0, 5),
+                ...orderedGroups.slice(-5),
+            ]);
+            visibleGroups = orderedGroups.filter((group) =>
+                selectedGroups.has(group)
+            );
+        }
+        if (!visibleGroups.length) {
+            emptyMessage.textContent = (
+                "No groups meet the minimum sample-size requirement for this chart."
+            );
+            emptyMessage.hidden = false;
+        }
+
+        visibleGroups.forEach((group) => {
+            const row = document.createElement("div");
+            row.className = "association-rate-row";
+            row.setAttribute("role", "listitem");
+            row.setAttribute(
+                "aria-label",
+                `${group.group}: ${group.rate.toFixed(1)}% low reviews, `
+                + `${group.low_reviews} of ${group.orders} eligible orders; `
+                + `95% confidence interval ${group.ci_lower.toFixed(1)}% to `
+                + `${group.ci_upper.toFixed(1)}%.`
+            );
+
+            const label = document.createElement("div");
+            const groupName = document.createElement("span");
+            groupName.className = "association-rate-label";
+            groupName.textContent = group.group;
+            const count = document.createElement("span");
+            count.className = "association-rate-count";
+            count.textContent = (
+                `${group.low_reviews.toLocaleString()} low reviews of `
+                + `${group.orders.toLocaleString()} eligible orders`
+            );
+            label.append(groupName, count);
+
+            const track = document.createElement("div");
+            track.className = "association-rate-track";
+            track.setAttribute("aria-hidden", "true");
+            const bar = document.createElement("span");
+            bar.className = "association-rate-bar";
+            bar.style.width = `${clamp(group.rate, 0, 100)}%`;
+            const confidenceInterval = document.createElement("span");
+            confidenceInterval.className = "association-rate-ci";
+            confidenceInterval.style.left = `${clamp(group.ci_lower, 0, 100)}%`;
+            confidenceInterval.style.width = (
+                `${clamp(group.ci_upper, 0, 100) - clamp(group.ci_lower, 0, 100)}%`
+            );
+            const benchmark = document.createElement("span");
+            benchmark.className = "association-rate-benchmark";
+            benchmark.style.left = `${clamp(data.overall_rate, 0, 100)}%`;
+            track.append(bar, confidenceInterval, benchmark);
+
+            const value = document.createElement("span");
+            value.className = "association-rate-value";
+            value.textContent = `${group.rate.toFixed(1)}%`;
+            row.append(label, track, value);
+            chart.appendChild(row);
+        });
+
+        const blankStart = document.createElement("span");
+        const values = document.createElement("div");
+        values.className = "association-rate-axis-values";
+        [0, 25, 50, 75, 100].forEach((tick) => {
+            const label = document.createElement("span");
+            label.textContent = `${tick}%`;
+            values.appendChild(label);
+        });
+        const blankEnd = document.createElement("span");
+        axis.append(blankStart, values, blankEnd);
+
+        overallRate.textContent = (
+            `Overall low-review rate: ${data.overall_rate.toFixed(1)}%.`
+        );
+        renderAdjustedSummary(factor);
+    }
+
+    factorSelect.addEventListener("change", renderChart);
+    renderChart();
+})();
+</script>""",
+        "</div>",
+    ]
+    return "".join(sections)
+
+
+def build_customer_experience_association_report(
+    associations,
+    associations_dataset_link,
+):
+    '''Renders exploratory low-review comparisons and adjusted model estimates.'''
+    logger.info("Rendering potential low-review root-cause analysis.")
+    model_summary = associations["model_summary"]
+    overall_ci_lower, overall_ci_upper = associations[
+        "overall_low_review_ci_percent"
+    ]
+    sections = [
+        '<div id="customer-experience-associations">',
+        "<h2>Investigating Potential Root Causes</h2>",
+        '<p class="muted">This section tests whether low reviews (scores 1-2) are '
+        "associated with order and delivery factors. These are observational results, "
+        "not proof of causes; other factors may explain the patterns. Review response "
+        "delay occurs after a review is created and cannot explain its original score.</p>",
+        '<div class="analysis-overall">Overall low-review rate: '
+        f'{associations["overall_low_review_rate_percent"]:.2f}% '
+        f'(95% Wilson CI {overall_ci_lower:.2f}%–{overall_ci_upper:.2f}%). '
+        f'{model_summary["target_low_review_orders"]:,} low reviews among '
+        f'{model_summary["target_orders"]:,} eligible delivered orders.</div>',
+        "<h3>Analysis methods and coverage</h3>",
+        '<p class="muted">Rates include orders with the needed factor data and show '
+        "95% Wilson confidence intervals. The report displays groups with at least "
+        "30 eligible orders; the CSV includes all groups. The adjusted logistic "
+        "regression compares each group with its reference while accounting for the "
+        "other listed factors and uses customer-clustered standard errors based on "
+        "customer_unique_id. Odds ratios above 1 indicate higher odds of a low "
+        "review; q-values are adjusted for multiple comparisons.</p>",
+        '<p class="muted">The complete-case model uses '
+        f'{model_summary["model_orders"]:,} of '
+        f'{model_summary["target_orders"]:,} eligible orders across '
+        f'{model_summary["customer_clusters"]:,} customers; '
+        f'{model_summary["excluded_orders"]:,} were excluded because one or more '
+        "factor values or stable customer identities were unavailable or invalid. "
+        "Product categories (including sparse missing-category rows) with fewer "
+        f"than {model_summary['category_minimum_orders']} eligible orders are "
+        "combined as “Other” in the adjusted model only.</p>",
+        _render_customer_experience_association_visualization(associations),
+        "<h3>Factor comparisons and adjusted estimates</h3>",
+    ]
+
+    comparison_rows_by_factor = {}
+    for row in associations["comparison_rows"]:
+        comparison_rows_by_factor.setdefault(row["factor"], []).append(row)
+    model_rows_by_factor = {}
+    for row in associations["model_rows"]:
+        model_rows_by_factor.setdefault(row["factor"], []).append(row)
+
+    def format_p_value(value):
+        return "<0.001" if value < 0.001 else f"{value:.3f}"
+
+    for factor in associations["factor_summaries"]:
+        factor_name = factor["factor"]
+        factor_comparisons = comparison_rows_by_factor.get(factor_name, [])
+        eligible_groups = [
+            row for row in factor_comparisons if row["eligible_orders"] >= 30
+        ]
+        ordered_high = sorted(
+            eligible_groups,
+            key=lambda row: (
+                -row["low_review_rate_percent"],
+                row["group"],
+            ),
+        )
+        ordered_low = sorted(
+            eligible_groups,
+            key=lambda row: (
+                row["low_review_rate_percent"],
+                row["group"],
+            ),
+        )
+        if len(eligible_groups) <= 10:
+            highest_count = (len(eligible_groups) + 1) // 2
+            highest_rows = ordered_high[:highest_count]
+            lowest_rows = sorted(
+                ordered_high[highest_count:],
+                key=lambda row: (
+                    row["low_review_rate_percent"],
+                    row["group"],
+                ),
+            )
+        else:
+            highest_rows = ordered_high[:5]
+            lowest_rows = ordered_low[:5]
+
+        selected_groups = []
+        seen_groups = set()
+        for label, rows in (
+            ("Highest", highest_rows),
+            ("Lowest", lowest_rows),
+        ):
+            for row in rows:
+                if row["group"] not in seen_groups:
+                    selected_groups.append((label, row))
+                    seen_groups.add(row["group"])
+
+        sections.extend(
+            [
+                '<details class="sample-block">',
+                f'<summary><strong>{html.escape(factor_name)}</strong> — '
+                f'{factor["eligible_orders"]:,} eligible orders</summary>',
+                f'<p class="muted">{html.escape(factor["definition"])}</p>',
+            ]
+        )
+        if selected_groups:
+            raw_table = [
+                [
+                    label,
+                    row["group"],
+                    f'{row["low_review_orders"]:,} / {row["eligible_orders"]:,}',
+                    (
+                        f'{row["low_review_rate_percent"]:.2f}% '
+                        f'(95% CI {row["rate_ci_lower_percent"]:.2f}%–'
+                        f'{row["rate_ci_upper_percent"]:.2f}%)'
+                    ),
+                ]
+                for label, row in selected_groups
+            ]
+            sections.extend(
+                [
+                    "<h4>Unadjusted low-review rates</h4>",
+                    _html_table(
+                        [
+                            "Relative low-review rate",
+                            "Group",
+                            "Low reviews / eligible orders",
+                            "Low-review rate (95% CI)",
+                        ],
+                        raw_table,
+                    ),
+                ]
+            )
+        else:
+            sections.append(
+                '<p class="muted">No groups meet the 30-order display threshold.</p>'
+            )
+
+        model_rows = model_rows_by_factor.get(factor_name, [])
+        if model_rows:
+            model_table = [
+                [
+                    f'{row["group"]} vs {row["reference_group"]}',
+                    f'{row["adjusted_odds_ratio"]:.2f} '
+                    f'(95% CI {row["odds_ratio_ci_lower"]:.2f}–'
+                    f'{row["odds_ratio_ci_upper"]:.2f})',
+                    (
+                        f'{row["low_review_orders"]:,} / '
+                        f'{row["eligible_orders"]:,}'
+                    ),
+                    format_p_value(row["q_value"]),
+                ]
+                for row in sorted(
+                    model_rows,
+                    key=lambda row: row["q_value"],
+                )
+            ]
+            sections.extend(
+                [
+                    "<h4>Adjusted odds ratios</h4>",
+                    '<p class="muted">Compared with the reference group while '
+                    "adjusting for the other listed factors. Odds ratios above 1 "
+                    "indicate higher odds of a low review; q-values are adjusted "
+                    "for multiple comparisons.</p>",
+                    _html_table(
+                        [
+                            "Contrast",
+                            "Adjusted odds ratio (95% CI)",
+                            "Low reviews / eligible orders",
+                            "FDR q-value",
+                        ],
+                        model_table,
+                    ),
+                ]
+            )
+        elif factor_name in model_summary["non_estimable_factors"]:
+            sections.append(
+                '<p class="muted">This factor had only one eligible level in the '
+                "adjusted-model sample and could not be estimated.</p>"
+            )
+        else:
+            sections.append(
+                '<p class="muted">No adjusted estimate is available for this factor.</p>'
+            )
+        sections.append("</details>")
+
+    if associations_dataset_link:
+        sections.append(
+            f'<p><a href="{html.escape(associations_dataset_link, quote=True)}" download>'
+            "Download full association analysis CSV</a></p>"
+        )
+    sections.append("</div>")
+    return "".join(sections)
+
+
+def _append_interactive_analysis_chart(sections, chart_data_json):
+    '''Adds the selector-driven chart and its standalone JavaScript renderer.'''
     sections.extend(
         [
             "</div>",

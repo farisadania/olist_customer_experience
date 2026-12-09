@@ -2,7 +2,7 @@
 
 This project uses the Olist Brazilian E-Commerce dataset to understand customer experience and, ultimately, identify delivered orders that may receive low customer ratings. The intended target is a review score of 1 or 2. The primary audience is marketplace operations, seller quality, and customer support teams; the intended decision is which orders or seller categories may need proactive monitoring or support.
 
-The current pipeline downloads and profiles the source data, checks data quality, builds a one-row-per-order analytical dataset, and generates reports. The plan below describes the full analysis and modeling goals; planned work is not represented as already completed.
+The current pipeline downloads and profiles the source data, checks data quality, builds a one-row-per-order analytical dataset, investigates low-review associations, and generates reports. The roadmap below describes the full analysis and modeling goals; model training and evaluation remain planned.
 
 Report in progress: https://farisadania.github.io/olist_customer_experience/olist_customer_experience_report.html
 
@@ -17,9 +17,10 @@ The pipeline runs these stages in order:
 5. **Create the order-level dataset** — `order_level_dataset.py` aggregates items, payments, reviews, and customer details to one row per order.
 6. **Calculate customer-experience metrics** — `customer_experience_metrics.py` adds per-order metric fields and summarizes the results.
 7. **Compare customer-experience groups** — `customer_experience_analysis.py` compares the metrics across categories, sellers, states, delivery statuses, freight and order-value ranges, payment types, and installment counts.
-8. **Build report outputs** — `report_file_writer.py` writes the report files, while `html_report_renderer.py` generates the HTML content.
+8. **Investigate potential root causes** — `customer_experience_associations.py` compares low-review rates and fits an adjusted logistic regression.
+9. **Build report outputs** — `report_file_writer.py` writes the report files, while `html_report_renderer.py` generates the HTML content.
 
-`html_report_renderer.py` has separate builders for dataset relationships, data quality, the order-level dataset, and customer-experience reporting, then combines them into the four-tab HTML report. The customer-experience tab contains both overall metrics and grouped descriptive comparisons. `report_file_writer.py` writes that HTML and the related JSON, text, and CSV outputs. The modeling work in the roadmap is not implemented yet; when added, it should have distinct steps for preparing a leakage-safe modeling table, splitting by time, preprocessing, training, and evaluation.
+`html_report_renderer.py` has separate builders for dataset relationships, data quality, the order-level dataset, and customer-experience reporting, then combines them into the four-tab HTML report. The customer-experience tab contains overall metrics, grouped descriptive comparisons, and a separate potential-root-causes investigation. `report_file_writer.py` writes that HTML and the related JSON, text, and CSV outputs. Modeling work is not implemented yet; when added, it should have distinct steps for preparing a leakage-safe modeling table, splitting by time, preprocessing, training, and evaluation.
 
 ## Project goals and roadmap
 
@@ -130,7 +131,7 @@ Test whether low reviews are associated with:
 - Large or low-value purchases.
 - Long review response delays.
 
-Use confidence intervals or statistical comparisons where appropriate. Describe findings as associations rather than causes.
+This investigation is implemented as a separate association-analysis section within the Customer Experience tab. An interactive bar chart compares each group's observed low-review rate with the overall rate, shows 95% confidence intervals and eligible counts, and summarizes the strongest adjusted comparisons in plain language. For factors with many groups, the chart shows the five highest and five lowest rates; the CSV retains every group. The analysis also includes an adjusted logistic regression with customer-clustered standard errors, odds-ratio confidence intervals, and Benjamini-Hochberg adjusted q-values. The complete-case population and omitted records are disclosed. Findings remain observational associations, not proof of causes; review response delay occurs after review creation and cannot explain the original score.
 
 ### 10. Prepare for modeling
 
@@ -335,7 +336,7 @@ Supporting exports are organized under `reports\data_relationships_and_quality\`
 
 The relationship CSVs export the relationship summaries and coverage metrics shown in the HTML report; they do not contain joined source records. The three finding-specific quality CSVs contain only the original source-table columns. They are sorted by the table's primary key: `review_id`, `product_id`, or `order_id`, respectively. The timestamp file combines the affected rows from both timestamp checks without duplicating an order that violates both.
 
-The HTML report's first tab maps the main dataset relationships and shows match-coverage bars, followed by summaries of repeat customers, order items, product-category translations, seller activity, payment behavior, review scores by order status, and customer/seller ZIP-prefix coverage. The second tab contains the quality findings, examples, dataset profiles, order-status counts, metric-readiness coverage, and documented cleaning decisions. The third tab summarizes the order-level feature dataset, defines its derived fields, and links to the CSV export. The fourth tab presents overall customer-experience metrics and an interactive grouped-comparison chart, with links to the order-level metrics and full grouped-analysis CSVs.
+The HTML report's first tab maps the main dataset relationships and shows match-coverage bars, followed by summaries of repeat customers, order items, product-category translations, seller activity, payment behavior, review scores by order status, and customer/seller ZIP-prefix coverage. The second tab contains the quality findings, examples, dataset profiles, order-status counts, metric-readiness coverage, and documented cleaning decisions. The third tab summarizes the order-level feature dataset, defines its derived fields, and links to the CSV export. The fourth tab presents overall customer-experience metrics, an interactive grouped-comparison chart, and a separate potential-root-causes association analysis with an interactive low-review rate chart and links to the order-level metrics and analysis CSVs.
 
 ## Order-level analytical dataset
 
@@ -374,6 +375,14 @@ The HTML report lets readers select a grouping, metric, and minimum eligible sam
 The CSV adds `low_review_flag`, `cancellation_flag`, `on_time_delivery_flag`, `late_delivery_flag`, `delivery_delay_days`, `delivery_time_days`, `freight_share_of_order_value`, and `repeat_customer_flag`. Flags are missing when the order is outside the metric's eligible population or the necessary values are unavailable. The delivery-time calculation uses all delivered orders with parseable purchase and arrival timestamps; unusual durations remain in the data and are flagged separately by data-quality checks.
 
 These are descriptive measures, not causal findings. The exported metrics table is not model-ready: build a separate delivered-and-reviewed modeling table, use review score only to define the target, and exclude review outcomes and other information unavailable at prediction time.
+
+## Potential root-cause association analysis
+
+The pipeline creates `data\processed\customer_experience_associations.csv`. For delivered orders with valid review scores, it compares low-review rates (scores 1–2) across late-delivery status, delivery-time quartiles, freight-cost quartiles, seller count, product category, installment count, order-value quartiles, and review-response-delay quartiles. Rates include eligible counts and 95% Wilson confidence intervals. The report displays groups with at least 30 eligible orders; the CSV retains every group.
+
+The adjusted logistic regression includes all listed factors and uses customer-clustered standard errors based on `customer_unique_id`. It reports odds ratios against each factor's reference group and Benjamini-Hochberg adjusted q-values. Product-category groups with fewer than 100 eligible orders, including sparse missing-category rows, are combined for the regression only. Orders missing one or more model factors or a stable customer identity are excluded from the complete-case model, and the report gives the excluded count. Zero or missing installment counts are excluded from that comparison. An odds ratio above 1 means higher odds of a low review relative to the reference, not a percentage-point increase.
+
+This is observational data: the results can identify associations, but cannot establish that a factor caused a review. Review-response delay is measured after review creation, so it cannot be interpreted as causing the original review score. The adjusted analysis requires `statsmodels`, listed in `requirements.txt`.
 
 ## Data quality checks and recommended cleaning approach
 
@@ -431,5 +440,5 @@ The affected rows are relevant to calculations of the corresponding elapsed time
 - Customer-experience metric calculations are implemented in [`src/customer_experience_metrics.py`](src/customer_experience_metrics.py).
 - Dataset loading, report generation, and feature export are implemented in [`src/run_customer_experience_pipeline.py`](src/run_customer_experience_pipeline.py).
 - No source rows are removed or corrected; findings trigger investigation, not automatic cleaning.
-- The source and derived datasets are processed with Pandas; order-level features, customer-experience measures, and grouped comparisons are exported to `data\processed\order_level_features.csv`, `data\processed\customer_experience_metrics.csv`, and `data\processed\customer_experience_analysis.csv`.
-- The next step is descriptive analysis across product categories, sellers, customer states, delivery status, freight ranges, payment types, order values, and installment counts.
+- The source and derived datasets are processed with Pandas; order-level features, customer-experience measures, grouped comparisons, and low-review associations are exported to the corresponding CSVs in `data\processed\`.
+- The next step is preparing a leakage-safe modeling table and evaluating a time-based prediction approach.

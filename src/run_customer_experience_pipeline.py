@@ -4,7 +4,8 @@ Inputs:
     KaggleHub's Olist dataset and its CSV files.
 Outputs:
     A processing log, project-wide HTML report, organized relationship and quality exports,
-    order-level feature and metric CSVs, and grouped customer-experience analysis.
+    order-level feature and metric CSVs, grouped comparisons, and low-review
+    association analysis.
 '''
 
 import kagglehub
@@ -20,6 +21,10 @@ if __package__:
         CUSTOMER_EXPERIENCE_ANALYSIS_COLUMNS,
         build_customer_experience_analysis,
     )
+    from .customer_experience_associations import (
+        CUSTOMER_EXPERIENCE_ASSOCIATION_COLUMNS,
+        build_customer_experience_associations,
+    )
     from .order_level_dataset import build_order_level_dataset
 else:
     from data_quality import build_data_quality_check
@@ -29,6 +34,10 @@ else:
     from customer_experience_analysis import (
         CUSTOMER_EXPERIENCE_ANALYSIS_COLUMNS,
         build_customer_experience_analysis,
+    )
+    from customer_experience_associations import (
+        CUSTOMER_EXPERIENCE_ASSOCIATION_COLUMNS,
+        build_customer_experience_associations,
     )
     from order_level_dataset import build_order_level_dataset
 
@@ -127,7 +136,18 @@ logger.info(
     len(customer_experience_analysis["summary_rows"]),
 )
 
-# Step 8: Save the analytical datasets for later analysis and modeling.
+# Step 8: Test low-review associations across potential order and delivery factors.
+customer_experience_associations = build_customer_experience_associations(
+    all_datasets,
+    customer_experience_metrics,
+)
+logger.info(
+    "Calculated %s customer-experience association rows from %s complete-case orders.",
+    len(customer_experience_associations["summary_rows"]),
+    customer_experience_associations["model_summary"]["model_orders"],
+)
+
+# Step 9: Save the analytical datasets for later analysis and modeling.
 processed_data_dir = Path(__file__).resolve().parent.parent / "data" / "processed"
 processed_data_dir.mkdir(parents=True, exist_ok=True)
 order_level_dataset_path = processed_data_dir / "order_level_features.csv"
@@ -170,8 +190,24 @@ logger.info(
     customer_experience_analysis_path,
     f"{len(customer_experience_analysis['summary_rows']):,}",
 )
+customer_experience_associations_path = (
+    processed_data_dir / "customer_experience_associations.csv"
+)
+pd.DataFrame(
+    customer_experience_associations["summary_rows"],
+    columns=CUSTOMER_EXPERIENCE_ASSOCIATION_COLUMNS,
+).to_csv(
+    customer_experience_associations_path,
+    index=False,
+    encoding="utf-8-sig",
+)
+logger.info(
+    "Customer-experience association analysis written to %s (%s comparisons).",
+    customer_experience_associations_path,
+    f"{len(customer_experience_associations['summary_rows']):,}",
+)
 
-# Step 9: Write report files and generate the HTML views.
+# Step 10: Write report files and generate the HTML views.
 report_paths = write_report_files(
     report=report,
     output_dir=Path(__file__).resolve().parent.parent / "reports",
@@ -183,6 +219,8 @@ report_paths = write_report_files(
     customer_experience_metrics_path=customer_experience_metrics_path,
     customer_experience_analysis=customer_experience_analysis,
     customer_experience_analysis_path=customer_experience_analysis_path,
+    customer_experience_associations=customer_experience_associations,
+    customer_experience_associations_path=customer_experience_associations_path,
 )
 logger.info(
     "Data quality reports written to %s",
